@@ -12,8 +12,9 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 def find_user(db: Session, email: str) -> User | None:
     return db.query(User).filter(User.email == email.lower()).first()
 
+
 def create_user(db: Session, name: str, email: str, password_hash: str | None = None) -> User:
-    user = User(name=name, email=email.lower(), password_hash=password_hash, role="staff")
+    user = User(name=name, email=email.lower(), password_hash=password_hash, role="pending")
     db.add(user)
     try:
         db.commit()
