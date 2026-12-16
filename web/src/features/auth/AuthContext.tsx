@@ -23,9 +23,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     const savedRole = localStorage.getItem("role") as UserRole | null;
-    if (savedToken && savedRole) {
+    if (savedToken && savedToken !== "undefined" && savedRole) {
       setToken(savedToken);
       setRole(savedRole);
+    } else {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
     }
     setIsLoading(false);
   }, []);
@@ -39,11 +42,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signup(payload: SignupPayload) {
-    const data = await signupApi(payload);
-    localStorage.setItem("token", data.access_token);
-    localStorage.setItem("role", data.role);
-    setToken(data.access_token);
-    setRole(data.role);
+    await signupApi(payload);
+    await login({ email: payload.email, password: payload.password });
   }
 
   function logout() {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Item, ItemPayload } from "@/types/item.types";
 import {
@@ -11,13 +12,28 @@ import {
 } from "./itemsApi";
 
 const PAGE_LIMIT = 10;
+const MAX_QUANTITY = 10000;
+
+function formatINR(amount: number) {
+  return `₹${amount.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export function ItemsTable() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const { role } = useAuth();
-  const canManage = role === "admin" || role === "inventory_manager";
+  const canEdit =
+    role === "admin" || role === "inventory_manager" || role === "staff";
+  const canDelete = role === "admin" || role === "inventory_manager";
+
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const [items, setItems] = useState<Item[]>([]);
-  const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,8 +42,8 @@ export function ItemsTable() {
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [name, setName] = useState("");
-  const [quantity, setQuantity] = useState("0");
-  const [price, setPrice] = useState("0");
+  const [quantity, setQuantity] = useState("1");
+  const [price, setPrice] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const loadItems = useCallback(async (targetPage: number) => {
@@ -48,11 +64,23 @@ export function ItemsTable() {
     loadItems(page);
   }, [page, loadItems]);
 
+  function goToPage(nextPage: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextPage <= 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(nextPage));
+    }
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname);
+  }
+
   function openCreateForm() {
     setEditingItem(null);
     setName("");
-    setQuantity("0");
-    setPrice("0");
+    setQuantity("1");
+    setPrice("");
+    setError("");
     setShowForm(true);
   }
 
@@ -61,23 +89,51 @@ export function ItemsTable() {
     setName(item.name);
     setQuantity(String(item.quantity));
     setPrice(String(item.price));
+    setError("");
     setShowForm(true);
   }
 
   function closeForm() {
     setShowForm(false);
     setEditingItem(null);
+    setError("");
   }
 
   async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    setIsSaving(true);
 
+    const trimmedName = name.trim();
+    if (!/[a-zA-Z]/.test(trimmedName)) {
+      setError(
+        "Item name must include at least one letter (numbers alone are not allowed)."
+      );
+      return;
+    }
+
+    const parsedQty = Number(quantity);
+    if (
+      !Number.isInteger(parsedQty) ||
+      parsedQty < 1 ||
+      parsedQty > MAX_QUANTITY
+    ) {
+      setError(
+        `Quantity must be a whole number between 1 and ${MAX_QUANTITY.toLocaleString("en-IN")}.`
+      );
+      return;
+    }
+
+    const parsedPrice = Number(price);
+    if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+      setError("Per-piece price must be greater than ₹0.");
+      return;
+    }
+
+    setIsSaving(true);
     const payload: ItemPayload = {
-      name: name.trim(),
-      quantity: Number(quantity),
-      price: Number(price),
+      name: trimmedName,
+      quantity: parsedQty,
+      price: parsedPrice,
     };
 
     try {
@@ -102,11 +158,19 @@ export function ItemsTable() {
     setError("");
     try {
       await deleteItemApi(item.id);
-      await loadItems(page);
+      if (items.length === 1 && page > 1) {
+        goToPage(page - 1);
+      } else {
+        await loadItems(page);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete item");
     }
   }
+
+  const previewQty = Math.max(0, Number(quantity) || 0);
+  const previewPrice = Math.max(0, Number(price) || 0);
+  const previewTotal = previewQty * previewPrice;
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
@@ -117,12 +181,10 @@ export function ItemsTable() {
           <h1 className="text-2xl font-semibold text-gray-900">
             Inventory Items
           </h1>
-          <p className="text-sm text-gray-500">
-            Total items: {total}
-          </p>
+          <p className="text-sm text-gray-500">Total items: {total}</p>
         </div>
 
-        {canManage && (
+        {canEdit && (
           <button
             type="button"
             onClick={openCreateForm}
@@ -139,7 +201,7 @@ export function ItemsTable() {
         </div>
       )}
 
-      {canManage && showForm && (
+      {canEdit && showForm && (
         <form
           onSubmit={handleFormSubmit}
           className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
@@ -148,7 +210,7 @@ export function ItemsTable() {
             {editingItem ? `Edit Item #${editingItem.id}` : "Add New Item"}
           </h2>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Item Name
@@ -159,37 +221,54 @@ export function ItemsTable() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Wireless Mouse"
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Quantity
+                Quantity (1 – {MAX_QUANTITY.toLocaleString("en-IN")})
               </label>
               <input
                 type="number"
-                min={0}
+                min={1}
+                max={MAX_QUANTITY}
+                step={1}
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Price (₹)
+                Price per Piece (₹)
               </label>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-gray-500">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  required
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="120.00"
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-7 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Total Price (Auto)
+              </label>
+              <div className="mt-1 flex h-[38px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-900">
+                {formatINR(previewTotal)}
+              </div>
             </div>
           </div>
 
@@ -232,13 +311,17 @@ export function ItemsTable() {
                 <th className="px-4 py-3">ID</th>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Quantity</th>
-                <th className="px-4 py-3">Price</th>
-                {canManage && <th className="px-4 py-3 text-right">Actions</th>}
+                <th className="px-4 py-3">Price / Piece</th>
+                <th className="px-4 py-3">Total Price</th>
+                {(canEdit || canDelete) && (
+                  <th className="px-4 py-3 text-right">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {items.map((item) => {
                 const isLowStock = item.quantity <= 5;
+                const rowTotal = item.quantity * item.price;
                 return (
                   <tr key={item.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-mono text-xs text-gray-500">
@@ -259,24 +342,32 @@ export function ItemsTable() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-700">
-                      ₹{item.price.toFixed(2)}
+                      {formatINR(item.price)}{" "}
+                      <span className="text-xs text-gray-400">/ pc</span>
                     </td>
-                    {canManage && (
+                    <td className="px-4 py-3 font-medium text-gray-900">
+                      {formatINR(rowTotal)}
+                    </td>
+                    {(canEdit || canDelete) && (
                       <td className="space-x-2 px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(item)}
-                          className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item)}
-                          className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(item)}
+                            className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        )}
                       </td>
                     )}
                   </tr>
@@ -294,7 +385,7 @@ export function ItemsTable() {
             <button
               type="button"
               disabled={page <= 1 || isLoading}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => goToPage(page - 1)}
               className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
             >
               Previous
@@ -302,7 +393,7 @@ export function ItemsTable() {
             <button
               type="button"
               disabled={page >= totalPages || isLoading}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => goToPage(page + 1)}
               className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
             >
               Next
