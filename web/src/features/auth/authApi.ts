@@ -1,5 +1,11 @@
 import { apiClient } from "@/lib/apiClient";
-import { AuthResponse, LoginPayload, SignupPayload } from "@/types/auth.types";
+import {
+  AuthResponse,
+  GoogleLoginPayload,
+  LoginPayload,
+  SignupPayload,
+  User,
+} from "@/types/auth.types";
 
 export function loginApi(payload: LoginPayload) {
   return apiClient<AuthResponse>("/auth/login", {
@@ -9,7 +15,14 @@ export function loginApi(payload: LoginPayload) {
 }
 
 export function signupApi(payload: SignupPayload) {
-  return apiClient<AuthResponse>("/auth/signup", {
+  return apiClient<User>("/auth/signup", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function googleLoginApi(payload: GoogleLoginPayload) {
+  return apiClient<AuthResponse>("/auth/google", {
     method: "POST",
     body: JSON.stringify(payload),
   });
