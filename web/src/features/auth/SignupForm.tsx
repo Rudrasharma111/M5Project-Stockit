@@ -211,7 +211,7 @@ export function SignupForm() {
       <p className="mt-5 text-center text-xs text-[#64748B]">
         Already have an account?
         <Link
-          href="/login"
+          href="/login" scroll={false}
           className="ml-1 font-bold text-[#003B4A] transition-colors hover:text-[#002B36]"
         >
           Log in
