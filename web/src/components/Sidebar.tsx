@@ -7,12 +7,12 @@ import { UserRole } from "@/types/auth.types";
 
 const NAV_ITEMS: { label: string; href: string; allowedRoles: UserRole[] }[] = [
   {
-    label: "Inventory Items",
+    label: "Product Inventory",
     href: "/items",
     allowedRoles: ["admin", "inventory_manager", "staff"],
   },
   {
-    label: "Stock Ledger",
+    label: "Sell & Ledger",
     href: "/stock-ledger",
     allowedRoles: ["admin", "inventory_manager", "staff"],
   },
