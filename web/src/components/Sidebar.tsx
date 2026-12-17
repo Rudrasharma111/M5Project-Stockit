@@ -12,6 +12,16 @@ const NAV_ITEMS: { label: string; href: string; allowedRoles: UserRole[] }[] = [
     allowedRoles: ["admin", "inventory_manager", "staff"],
   },
   {
+    label: "Stock Ledger",
+    href: "/stock-ledger",
+    allowedRoles: ["admin", "inventory_manager", "staff"],
+  },
+  {
+    label: "Restock Board",
+    href: "/restock-board",
+    allowedRoles: ["admin", "inventory_manager", "staff"],
+  },
+  {
     label: "Users & Roles",
     href: "/users",
     allowedRoles: ["admin"],
@@ -23,7 +33,7 @@ export function Sidebar() {
   const { role } = useAuth();
 
   const visibleItems = NAV_ITEMS.filter(
-    (item) => role !== null && item.allowedRoles.includes(role)
+    (item) => role !== null && item.allowedRoles.includes(role),
   );
 
   return (
