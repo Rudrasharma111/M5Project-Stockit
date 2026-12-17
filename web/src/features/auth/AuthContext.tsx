@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import {
   AuthResponse,
   LoginPayload,
@@ -21,31 +27,94 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+const SERVER_SNAPSHOT = "loading";
+const EMPTY_SNAPSHOT = "empty";
+const authListeners = new Set<() => void>();
+
+function subscribeAuth(listener: () => void) {
+  authListeners.add(listener);
+  const handleStorage = () => listener();
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    authListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function notifyAuthChange() {
+  authListeners.forEach((listener) => listener());
+}
+
+function readAuthSnapshot(): string {
+  try {
+    const lsToken = localStorage.getItem("token");
+    const lsRole = localStorage.getItem("role");
+    if (lsToken && lsToken !== "undefined" && lsRole) {
+      return JSON.stringify({ token: lsToken, role: lsRole });
+    }
+
+    const ssToken = sessionStorage.getItem("token");
+    const ssRole = sessionStorage.getItem("role");
+    if (ssToken && ssToken !== "undefined" && ssRole) {
+      return JSON.stringify({ token: ssToken, role: ssRole });
+    }
+  } catch {
+    return EMPTY_SNAPSHOT;
+  }
+
+  return EMPTY_SNAPSHOT;
+}
+
+function getServerSnapshot(): string {
+  return SERVER_SNAPSHOT;
+}
+
+function clearStoredSession() {
+  try {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
+  } catch {
+    // Ignore storage access errors in restricted contexts.
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(null);
-  const [role, setRole] = useState<UserRole | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const snapshot = useSyncExternalStore(
+    subscribeAuth,
+    readAuthSnapshot,
+    getServerSnapshot,
+  );
 
   useEffect(() => {
-    const lsToken = localStorage.getItem("token");
-    const lsRole = localStorage.getItem("role") as UserRole | null;
-    const ssToken = sessionStorage.getItem("token");
-    const ssRole = sessionStorage.getItem("role") as UserRole | null;
-
-    if (lsToken && lsToken !== "undefined" && lsRole) {
-      setToken(lsToken);
-      setRole(lsRole);
-    } else if (ssToken && ssToken !== "undefined" && ssRole) {
-      setToken(ssToken);
-      setRole(ssRole);
-    } else {
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("role");
+    if (snapshot === EMPTY_SNAPSHOT) {
+      clearStoredSession();
     }
-    setIsLoading(false);
-  }, []);
+  }, [snapshot]);
+
+  const { token, role } = useMemo<{
+    token: string | null;
+    role: UserRole | null;
+  }>(() => {
+    if (snapshot === SERVER_SNAPSHOT || snapshot === EMPTY_SNAPSHOT) {
+      return { token: null, role: null };
+    }
+    try {
+      const parsed = JSON.parse(snapshot) as {
+        token?: string;
+        role?: UserRole;
+      };
+      if (parsed.token && parsed.role) {
+        return { token: parsed.token, role: parsed.role };
+      }
+    } catch {
+      // Ignore malformed snapshots.
+    }
+    return { token: null, role: null };
+  }, [snapshot]);
+
+  const isLoading = snapshot === SERVER_SNAPSHOT;
 
   function saveSession(data: AuthResponse, remember: boolean) {
     const primary = remember ? localStorage : sessionStorage;
@@ -57,8 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     primary.setItem("token", data.access_token);
     primary.setItem("role", data.role);
 
-    setToken(data.access_token);
-    setRole(data.role);
+    notifyAuthChange();
   }
 
   async function login(payload: LoginPayload, remember = true) {
@@ -77,12 +145,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("role");
-    setToken(null);
-    setRole(null);
+    clearStoredSession();
+    notifyAuthChange();
   }
 
   return (
