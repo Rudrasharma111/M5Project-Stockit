@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { getItemsApi } from "@/features/items/itemsApi";
 import {
@@ -12,6 +12,19 @@ import {
 import { ApiError } from "@/lib/apiClient";
 import { Item } from "@/types/item.types";
 import { RestockOrder, RestockStatus } from "@/types/restock-order.types";
+
+const EN_DASH = "\u2013";
+const ARROW_LEFT = "\u2190";
+const ARROW_RIGHT = "\u2192";
+const MID_DOT = "\u00B7";
+
+type OrderSort =
+  | "newest"
+  | "oldest"
+  | "qty_desc"
+  | "qty_asc"
+  | "item_asc"
+  | "item_desc";
 
 const COLUMNS: {
   status: RestockStatus;
@@ -69,9 +82,9 @@ const NEXT_STATUS: Partial<Record<RestockStatus, RestockStatus>> = {
 };
 
 const NEXT_LABELS: Partial<Record<RestockStatus, string>> = {
-  REQUESTED: "Approve →",
-  APPROVED: "Mark Ordered →",
-  ORDERED: "Receive (+Stock) →",
+  REQUESTED: `Approve ${ARROW_RIGHT}`,
+  APPROVED: `Mark Ordered ${ARROW_RIGHT}`,
+  ORDERED: `Receive (+Stock) ${ARROW_RIGHT}`,
 };
 
 function formatDateTime(value: string): string {
@@ -92,10 +105,17 @@ export function RestockBoard() {
   const [items, setItems] = useState<Item[]>([]);
   const [orders, setOrders] = useState<RestockOrder[]>([]);
 
+  // Create form state
+  const [itemSearch, setItemSearch] = useState("");
   const [itemId, setItemId] = useState("");
   const [requestedQty, setRequestedQty] = useState("10");
   const [supplierName, setSupplierName] = useState("");
   const [note, setNote] = useState("");
+
+  // Board search, filter & sort state
+  const [boardSearch, setBoardSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState<"" | RestockStatus>("");
+  const [orderSort, setOrderSort] = useState<OrderSort>("newest");
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -114,7 +134,7 @@ export function RestockBoard() {
     async function loadInitial() {
       try {
         const [itemsPage, ordersData] = await Promise.all([
-          getItemsApi(1, 50),
+          getItemsApi(1, 100),
           getRestockOrdersApi(),
         ]);
         if (!active) return;
@@ -147,7 +167,7 @@ export function RestockBoard() {
     setErrorMessage(null);
     try {
       const [itemsPage, ordersData] = await Promise.all([
-        getItemsApi(1, 50),
+        getItemsApi(1, 100),
         getRestockOrdersApi(),
       ]);
       setItems(itemsPage.items);
@@ -167,16 +187,94 @@ export function RestockBoard() {
     }
   }
 
+  const filteredFormItems = useMemo(() => {
+    const term = itemSearch.trim().toLowerCase();
+    const list = term
+      ? items.filter(
+          (item) =>
+            item.name.toLowerCase().includes(term) ||
+            item.category.toLowerCase().includes(term) ||
+            item.brand.toLowerCase().includes(term) ||
+            String(item.id).includes(term),
+        )
+      : items;
+    return [...list].sort(
+      (a, b) => a.quantity - b.quantity || a.name.localeCompare(b.name),
+    );
+  }, [items, itemSearch]);
+
+  const activeItemId = filteredFormItems.some(
+    (item) => String(item.id) === itemId,
+  )
+    ? itemId
+    : filteredFormItems[0]
+      ? String(filteredFormItems[0].id)
+      : "";
+
+  const visibleOrders = useMemo(() => {
+    const term = boardSearch.trim().toLowerCase();
+    const filtered = orders.filter((order) => {
+      if (stageFilter && order.status !== stageFilter) return false;
+      if (!term) return true;
+      return (
+        order.itemName.toLowerCase().includes(term) ||
+        (order.supplierName ?? "").toLowerCase().includes(term) ||
+        (order.note ?? "").toLowerCase().includes(term) ||
+        `#${order.id}`.includes(term) ||
+        String(order.id).includes(term) ||
+        String(order.itemId).includes(term)
+      );
+    });
+
+    return [...filtered].sort((a, b) => {
+      switch (orderSort) {
+        case "oldest": {
+          const diff =
+            new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+          return diff !== 0 ? diff : a.id - b.id;
+        }
+        case "qty_desc":
+          return b.requestedQty - a.requestedQty || b.id - a.id;
+        case "qty_asc":
+          return a.requestedQty - b.requestedQty || b.id - a.id;
+        case "item_asc":
+          return a.itemName.localeCompare(b.itemName) || b.id - a.id;
+        case "item_desc":
+          return b.itemName.localeCompare(a.itemName) || b.id - a.id;
+        case "newest":
+        default: {
+          const diff =
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+          return diff !== 0 ? diff : b.id - a.id;
+        }
+      }
+    });
+  }, [orders, boardSearch, stageFilter, orderSort]);
+
+  const hasBoardFilters = Boolean(
+    boardSearch.trim() || stageFilter || orderSort !== "newest",
+  );
+
+  const visibleColumns = stageFilter
+    ? COLUMNS.filter((column) => column.status === stageFilter)
+    : COLUMNS;
+
+  function clearBoardFilters() {
+    setBoardSearch("");
+    setStageFilter("");
+    setOrderSort("newest");
+  }
+
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    const parsedItemId = Number(itemId);
+    const parsedItemId = Number(activeItemId);
     const parsedQty = Number(requestedQty);
 
     if (!Number.isInteger(parsedItemId) || parsedItemId < 1) {
-      setErrorMessage("Please select a valid item.");
+      setErrorMessage("Please select a valid product.");
       return;
     }
 
@@ -252,7 +350,7 @@ export function RestockBoard() {
           ),
         );
         setSuccessMessage(
-          `Order #${result.order.id} received! ${result.order.itemName} quantity updated to ${nextQty} and logged in Stock Ledger.`,
+          `Order #${result.order.id} received! ${result.order.itemName} stock updated to ${nextQty} and logged as IN in Sell & Ledger.`,
         );
       } else {
         setSuccessMessage(
@@ -332,8 +430,7 @@ export function RestockBoard() {
   ) {
     e.preventDefault();
     const fallbackId = Number(e.dataTransfer.getData("text/plain"));
-    const resolvedId =
-      draggedOrderId !== null ? draggedOrderId : fallbackId;
+    const resolvedId = draggedOrderId !== null ? draggedOrderId : fallbackId;
 
     setDraggedOrderId(null);
     setDragOverStatus(null);
@@ -355,11 +452,11 @@ export function RestockBoard() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
-              New Restock Request
+              New Restock Request (IN)
             </h2>
             <p className="mt-1 text-sm text-gray-500">
               Create a card in Requested, then drag or advance it to Received to
-              auto-restock inventory.
+              add stock and log an IN entry.
             </p>
           </div>
 
@@ -377,26 +474,45 @@ export function RestockBoard() {
           onSubmit={handleCreate}
           className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12"
         >
+          <div className="md:col-span-3">
+            <label
+              htmlFor="restock-item-search"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Find Product
+            </label>
+            <input
+              id="restock-item-search"
+              type="search"
+              placeholder="Search name, brand..."
+              value={itemSearch}
+              onChange={(e) => setItemSearch(e.target.value)}
+              disabled={items.length === 0 || isSubmitting || !canMove}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+            />
+          </div>
+
           <div className="md:col-span-4">
             <label
               htmlFor="restock-item"
               className="block text-sm font-medium text-gray-700"
             >
-              Item
+              Product (Low stock first)
             </label>
             <select
               id="restock-item"
-              value={itemId}
+              value={activeItemId}
               onChange={(e) => setItemId(e.target.value)}
-              disabled={items.length === 0 || isSubmitting || !canMove}
+              disabled={filteredFormItems.length === 0 || isSubmitting || !canMove}
               className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
             >
-              {items.length === 0 ? (
-                <option value="">No items available</option>
+              {filteredFormItems.length === 0 ? (
+                <option value="">No matching products</option>
               ) : (
-                items.map((item) => (
+                filteredFormItems.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} (Qty: {item.quantity})
+                    {item.name} (Qty: {item.quantity}
+                    {item.quantity <= 5 ? " - Low" : ""})
                   </option>
                 ))
               )}
@@ -442,7 +558,7 @@ export function RestockBoard() {
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-9">
             <label
               htmlFor="restock-note"
               className="block text-sm font-medium text-gray-700"
@@ -461,11 +577,11 @@ export function RestockBoard() {
             />
           </div>
 
-          <div className="flex items-center justify-end md:col-span-12">
+          <div className="flex items-end justify-end md:col-span-3">
             <button
               type="submit"
-              disabled={isSubmitting || items.length === 0 || !canMove}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isSubmitting || !activeItemId || !canMove}
+              className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Creating..." : "Create Restock Order"}
             </button>
@@ -485,14 +601,75 @@ export function RestockBoard() {
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+        <input
+          type="search"
+          value={boardSearch}
+          onChange={(e) => setBoardSearch(e.target.value)}
+          placeholder="Search order #, product, supplier or note..."
+          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+
+        <select
+          aria-label="Filter restock orders by stage"
+          value={stageFilter}
+          onChange={(e) =>
+            setStageFilter(e.target.value as "" | RestockStatus)
+          }
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        >
+          <option value="">All Stages</option>
+          {COLUMNS.map((column) => (
+            <option key={column.status} value={column.status}>
+              {column.title}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Sort restock orders"
+          value={orderSort}
+          onChange={(e) => setOrderSort(e.target.value as OrderSort)}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        >
+          <option value="newest">Updated: Newest first</option>
+          <option value="oldest">Updated: Oldest first</option>
+          <option value="qty_desc">Qty: High to Low</option>
+          <option value="qty_asc">Qty: Low to High</option>
+          <option value="item_asc">{`Product: A${EN_DASH}Z`}</option>
+          <option value="item_desc">{`Product: Z${EN_DASH}A`}</option>
+        </select>
+
+        {hasBoardFilters && (
+          <>
+            <span className="text-xs text-gray-500">
+              {visibleOrders.length} / {orders.length} shown
+            </span>
+            <button
+              type="button"
+              onClick={clearBoardFilters}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              Clear
+            </button>
+          </>
+        )}
+      </div>
+
       {isLoading ? (
         <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center text-sm text-gray-500 shadow-sm">
           Loading restock board...
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-4 md:grid-cols-2">
-          {COLUMNS.map((column) => {
-            const columnOrders = orders.filter(
+        <div
+          className={
+            stageFilter
+              ? "grid max-w-xl grid-cols-1 gap-4"
+              : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+          }
+        >
+          {visibleColumns.map((column) => {
+            const columnOrders = visibleOrders.filter(
               (order) => order.status === column.status,
             );
             const isValidDropTarget =
@@ -535,7 +712,9 @@ export function RestockBoard() {
                 <div className="flex-1 space-y-3 p-3">
                   {columnOrders.length === 0 ? (
                     <div className="rounded-lg border border-dashed border-gray-300 px-3 py-6 text-center text-xs text-gray-400">
-                      No orders in {column.title}
+                      {hasBoardFilters
+                        ? `No matching orders in ${column.title}`
+                        : `No orders in ${column.title}`}
                     </div>
                   ) : (
                     columnOrders.map((order) => {
@@ -586,7 +765,7 @@ export function RestockBoard() {
                               <p className="text-gray-500">{order.note}</p>
                             )}
                             <p className="text-[11px] text-gray-400">
-                              Item ID {order.itemId} ·{" "}
+                              Item ID {order.itemId} {MID_DOT}{" "}
                               {formatDateTime(order.updatedAt)}
                             </p>
                           </div>
@@ -594,7 +773,7 @@ export function RestockBoard() {
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
                             {isLocked ? (
                               <span className="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-700">
-                                Locked · Restocked
+                                Locked {MID_DOT} Restocked
                               </span>
                             ) : (
                               <div className="flex flex-wrap items-center gap-1.5">
@@ -607,7 +786,7 @@ export function RestockBoard() {
                                     }
                                     className="rounded border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
                                   >
-                                    ← Back
+                                    {`${ARROW_LEFT} Back`}
                                   </button>
                                 )}
 
