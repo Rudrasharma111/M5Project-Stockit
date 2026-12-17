@@ -1,14 +1,20 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { LoginPayload, SignupPayload, UserRole } from "@/types/auth.types";
-import { loginApi, signupApi } from "./authApi";
+import {
+  AuthResponse,
+  LoginPayload,
+  SignupPayload,
+  UserRole,
+} from "@/types/auth.types";
+import { googleLoginApi, loginApi, signupApi } from "./authApi";
 
 interface AuthContextType {
   token: string | null;
   role: UserRole | null;
   isLoading: boolean;
-  login: (payload: LoginPayload) => Promise<void>;
+  login: (payload: LoginPayload, remember?: boolean) => Promise<void>;
+  googleLogin: (idToken: string, remember?: boolean) => Promise<void>;
   signup: (payload: SignupPayload) => Promise<void>;
   logout: () => void;
 }
@@ -21,40 +27,68 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("token");
-    const savedRole = localStorage.getItem("role") as UserRole | null;
-    if (savedToken && savedToken !== "undefined" && savedRole) {
-      setToken(savedToken);
-      setRole(savedRole);
+    const lsToken = localStorage.getItem("token");
+    const lsRole = localStorage.getItem("role") as UserRole | null;
+    const ssToken = sessionStorage.getItem("token");
+    const ssRole = sessionStorage.getItem("role") as UserRole | null;
+
+    if (lsToken && lsToken !== "undefined" && lsRole) {
+      setToken(lsToken);
+      setRole(lsRole);
+    } else if (ssToken && ssToken !== "undefined" && ssRole) {
+      setToken(ssToken);
+      setRole(ssRole);
     } else {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("role");
     }
     setIsLoading(false);
   }, []);
 
-  async function login(payload: LoginPayload) {
-    const data = await loginApi(payload);
-    localStorage.setItem("token", data.access_token);
-    localStorage.setItem("role", data.role);
+  function saveSession(data: AuthResponse, remember: boolean) {
+    const primary = remember ? localStorage : sessionStorage;
+    const secondary = remember ? sessionStorage : localStorage;
+
+    secondary.removeItem("token");
+    secondary.removeItem("role");
+
+    primary.setItem("token", data.access_token);
+    primary.setItem("role", data.role);
+
     setToken(data.access_token);
     setRole(data.role);
   }
 
+  async function login(payload: LoginPayload, remember = true) {
+    const data = await loginApi(payload);
+    saveSession(data, remember);
+  }
+
+  async function googleLogin(idToken: string, remember = true) {
+    const data = await googleLoginApi({ id_token: idToken });
+    saveSession(data, remember);
+  }
+
   async function signup(payload: SignupPayload) {
     await signupApi(payload);
-    await login({ email: payload.email, password: payload.password });
+    await login({ email: payload.email, password: payload.password }, true);
   }
 
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
     setToken(null);
     setRole(null);
   }
 
   return (
-    <AuthContext.Provider value={{ token, role, isLoading, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{ token, role, isLoading, login, googleLogin, signup, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

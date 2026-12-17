@@ -8,6 +8,12 @@ export class Item {
   @Column({ type: 'varchar', length: 100 })
   name: string;
 
+  @Column({ type: 'varchar', length: 60 })
+  category: string;
+
+  @Column({ type: 'varchar', length: 60 })
+  brand: string;
+
   @Column({ type: 'int', default: 0 })
   quantity: number;
 

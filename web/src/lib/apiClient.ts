@@ -15,7 +15,9 @@ export async function apiClient<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    typeof window !== "undefined"
+      ? localStorage.getItem("token") || sessionStorage.getItem("token")
+      : null;
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",

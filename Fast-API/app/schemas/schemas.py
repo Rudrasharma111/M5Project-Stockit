@@ -1,6 +1,6 @@
 import re
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator
 
 
 class SignupRequest(BaseModel):
@@ -38,6 +38,8 @@ class RoleUpdate(BaseModel):
 
 class ItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+    category: str = Field(min_length=1, max_length=60)
+    brand: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=10000)
     price: float = Field(ge=0.01, le=99999999.99)
 
@@ -46,7 +48,22 @@ class ItemIn(BaseModel):
     def validate_item_name(cls, value: str) -> str:
         cleaned = value.strip()
         if not re.search(r"[a-zA-Z]", cleaned):
-            raise ValueError("Item name must contain at least one letter")
+            raise ValueError("Product name must contain at least one letter")
+        return cleaned
+
+    @field_validator("category", "brand")
+    @classmethod
+    def validate_catalog_field(cls, value: str, info: ValidationInfo) -> str:
+        cleaned = value.strip()
+        field_label = (info.field_name or "Field").capitalize()
+        if not cleaned:
+            raise ValueError(f"{field_label} is required")
+        if cleaned.lower() == "other":
+            raise ValueError(
+                f"Please enter a specific {(info.field_name or 'value')} instead of 'Other'"
+            )
+        if not re.search(r"[a-zA-Z0-9]", cleaned):
+            raise ValueError(f"{field_label} must contain at least one letter or number")
         return cleaned
 
 
@@ -54,6 +71,8 @@ class ItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
+    category: str
+    brand: str
     quantity: int
     price: float
     created_by: int
