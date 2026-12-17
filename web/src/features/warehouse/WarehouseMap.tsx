@@ -52,11 +52,6 @@ interface GoogleMapsNamespace {
   Geocoder?: new () => GGeocoder;
 }
 
-declare global {
-  interface Window {
-    google?: { maps?: GoogleMapsNamespace };
-  }
-}
 
 const RAW_API_KEY = (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "").trim();
 const WAREHOUSE_NAME =
@@ -81,14 +76,18 @@ const HAS_COORDS =
 
 let mapsLoaderPromise: Promise<GoogleMapsNamespace> | null = null;
 
+function getGoogleMapsNamespace(): GoogleMapsNamespace | undefined {
+  if (typeof window === "undefined") return undefined;
+  const win = window as unknown as { google?: { maps?: GoogleMapsNamespace } };
+  return win.google?.maps;
+}
+
 function loadGoogleMaps(apiKey: string): Promise<GoogleMapsNamespace> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Google Maps can only load in browser."));
   }
 
-  if (window.google?.maps) {
-    return Promise.resolve(window.google.maps);
-  }
+  const existingMaps = getGoogleMapsNamespace(); if (existingMaps) { return Promise.resolve(existingMaps); }
 
   if (mapsLoaderPromise) {
     return mapsLoaderPromise;
@@ -101,7 +100,7 @@ function loadGoogleMaps(apiKey: string): Promise<GoogleMapsNamespace> {
 
     if (existing) {
       existing.addEventListener("load", () => {
-        if (window.google?.maps) resolve(window.google.maps);
+        const readyMaps = getGoogleMapsNamespace(); if (readyMaps) resolve(readyMaps);
         else {
           mapsLoaderPromise = null;
           reject(new Error("Google Maps SDK loaded without maps namespace."));
@@ -121,8 +120,7 @@ function loadGoogleMaps(apiKey: string): Promise<GoogleMapsNamespace> {
     script.defer = true;
 
     script.onload = () => {
-      if (window.google?.maps) {
-        resolve(window.google.maps);
+      const loadedMaps = getGoogleMapsNamespace(); if (loadedMaps) { resolve(loadedMaps);
       } else {
         mapsLoaderPromise = null;
         reject(new Error("Google Maps API initialized without maps object."));
