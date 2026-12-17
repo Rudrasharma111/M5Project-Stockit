@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { RestockOrdersModule } from './restock-orders/restock-orders.module';
 import { StockLedgerModule } from './stock-ledger/stock-ledger.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { StockLedgerModule } from './stock-ledger/stock-ledger.module';
     }),
     AuthModule,
     StockLedgerModule,
+    RestockOrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
