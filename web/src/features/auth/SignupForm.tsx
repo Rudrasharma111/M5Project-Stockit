@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "./AuthContext";
 
 export function SignupForm() {
   const router = useRouter();
-  const { signup } = useAuth();
+  const { signup, googleLogin } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,13 +17,30 @@ export function SignupForm() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      await signup({ name, email, password });
+      await signup({ name: trimmedName, email: trimmedEmail, password });
       router.push("/items");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
@@ -31,95 +49,172 @@ export function SignupForm() {
     }
   }
 
+  async function handleGoogleCredential(idToken: string) {
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      await googleLogin(idToken, true);
+      router.push("/items");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign up failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
-    <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-semibold text-gray-900">Create an account</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Sign up to request access to Stockit
+    <div className="w-full max-w-[380px]">
+      <h1 className="text-[28px] font-bold tracking-tight text-[#0F172A]">
+        Create Account
+      </h1>
+      <p className="mt-1.5 text-sm text-[#64748B]">
+        Request access — an admin assigns your role after approval.
       </p>
 
-      {error && (
-        <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-3.5">
+        {/* Full Name */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label
+            htmlFor="signup-name"
+            className="mb-1.5 block text-xs font-semibold text-[#0F172A]"
+          >
             Full Name
           </label>
           <input
+            id="signup-name"
+            name="name"
             type="text"
-            required
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Rudra Sharma"
-            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+            placeholder="Enter your full name"
+            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
           />
         </div>
 
+        {/* Email */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label
+            htmlFor="signup-email"
+            className="mb-1.5 block text-xs font-semibold text-[#0F172A]"
+          >
             Email
           </label>
           <input
+            id="signup-email"
+            name="email"
             type="email"
-            required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+            placeholder="Enter your mail"
+            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
           />
         </div>
 
+        {/* Password */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label
+            htmlFor="signup-password"
+            className="mb-1.5 block text-xs font-semibold text-[#0F172A]"
+          >
             Password
           </label>
-          <div className="relative mt-1">
+          <div className="relative">
             <input
+              id="signup-password"
+              name="password"
               type={showPassword ? "text" : "password"}
-              required
-              minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-10 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-xl border border-transparent bg-[#F1F4F6] py-3 pl-4 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#64748B] transition-colors hover:text-[#0F172A]"
             >
               {showPassword ? (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"
+                  />
+                  <line x1="1" y1="1" x2="23" y2="23" />
                 </svg>
               ) : (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                  />
+                  <circle cx="12" cy="12" r="3" />
                 </svg>
               )}
             </button>
           </div>
         </div>
 
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[#003B4A]/20 bg-[#E6F0F3] px-3.5 py-2.5 text-xs font-medium text-[#002B36]"
+          >
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="mt-1 w-full rounded-xl bg-[#003B4A] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(0,59,74,0.38)] transition-all hover:bg-[#002B36] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-gray-600">
-        Already have an account?{" "}
-        <Link href="/login" className="font-medium text-blue-600 hover:underline">
-          Sign in
+      {/* Divider */}
+      <div className="relative my-5 flex items-center">
+        <div className="flex-1 border-t border-[#E2E8F0]" />
+        <span className="mx-3 shrink-0 text-xs font-medium text-[#64748B]">
+          Or
+        </span>
+        <div className="flex-1 border-t border-[#E2E8F0]" />
+      </div>
+
+      {/* Real Google Sign-In */}
+      <GoogleSignInButton
+        onCredential={handleGoogleCredential}
+        disabled={isSubmitting}
+      />
+
+      <p className="mt-5 text-center text-xs text-[#64748B]">
+        Already have an account?
+        <Link
+          href="/login"
+          className="ml-1 font-bold text-[#003B4A] transition-colors hover:text-[#002B36]"
+        >
+          Log in
         </Link>
       </p>
     </div>
