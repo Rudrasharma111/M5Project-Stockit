@@ -22,6 +22,11 @@ const NAV_ITEMS: { label: string; href: string; allowedRoles: UserRole[] }[] = [
     allowedRoles: ["admin", "inventory_manager", "staff"],
   },
   {
+    label: "Inventory Location",
+    href: "/warehouse",
+    allowedRoles: ["admin", "inventory_manager", "staff"],
+  },
+  {
     label: "Users & Roles",
     href: "/users",
     allowedRoles: ["admin"],
