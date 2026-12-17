@@ -1,5 +1,21 @@
-import { redirect } from "next/navigation";
+import { HomeNavbar } from "@/components/landing/HomeNavbar";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { AccessFlowSection } from "@/components/landing/AccessFlowSection";
+import {
+  ModulesAndSupport,
+  HomeFooter,
+} from "@/components/landing/ModulesAndSupport";
 
 export default function HomePage() {
-  redirect("/items");
+  return (
+    <div id="top" className="min-h-screen overflow-x-hidden bg-white text-[#0F172A]">
+      <HomeNavbar />
+      <main>
+        <HeroSection />
+        <AccessFlowSection />
+        <ModulesAndSupport />
+      </main>
+      <HomeFooter />
+    </div>
+  );
 }
