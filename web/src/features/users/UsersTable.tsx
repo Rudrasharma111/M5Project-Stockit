@@ -1,12 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AssignableRole,
   getUsersApi,
   ManagedUser,
   updateUserRoleApi,
 } from "./usersApi";
+
+function buildInitialRoles(
+  data: ManagedUser[],
+): Record<number, AssignableRole> {
+  const initialRoles: Record<number, AssignableRole> = {};
+  for (const u of data) {
+    initialRoles[u.id] =
+      u.role === "inventory_manager" || u.role === "staff" ? u.role : "staff";
+  }
+  return initialRoles;
+}
 
 export function UsersTable() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -18,32 +29,28 @@ export function UsersTable() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      const data = await getUsersApi();
-      setUsers(data);
-
-      const initialRoles: Record<number, AssignableRole> = {};
-      for (const u of data) {
-        if (u.role === "inventory_manager" || u.role === "staff") {
-          initialRoles[u.id] = u.role;
-        } else {
-          initialRoles[u.id] = "staff";
-        }
-      }
-      setSelectedRoles(initialRoles);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load users");
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+    let active = true;
+
+    getUsersApi()
+      .then((data) => {
+        if (!active) return;
+        setUsers(data);
+        setSelectedRoles(buildInitialRoles(data));
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : "Failed to load users");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleRoleSave(user: ManagedUser) {
     const newRole = selectedRoles[user.id];
@@ -56,7 +63,7 @@ export function UsersTable() {
     try {
       const updated = await updateUserRoleApi(user.id, newRole);
       setUsers((prev) =>
-        prev.map((u) => (u.id === updated.id ? updated : u))
+        prev.map((u) => (u.id === updated.id ? updated : u)),
       );
       setSuccess(`Updated ${updated.name}'s role to "${updated.role}".`);
     } catch (err) {
