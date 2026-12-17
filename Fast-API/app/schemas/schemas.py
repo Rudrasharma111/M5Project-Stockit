@@ -67,6 +67,10 @@ class ItemIn(BaseModel):
         return cleaned
 
 
+class ItemUpdate(ItemIn):
+    quantity: int = Field(ge=0, le=10000)
+
+
 class ItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int

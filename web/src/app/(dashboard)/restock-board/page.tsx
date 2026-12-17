@@ -6,8 +6,8 @@ export default function RestockBoardPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Restock Board</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Manage restock requests across Kanban stages. Moving an order to
-          Received automatically updates inventory and logs an IN entry.
+          Manage incoming restock requests across Kanban stages. Moving an order
+          to Received adds stock and logs an IN entry in Sell &amp; Ledger.
         </p>
       </div>
 

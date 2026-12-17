@@ -21,6 +21,12 @@ export class StockLedgerService {
   ) {}
 
   async recordMovement(dto: CreateStockLedgerDto, userId: number) {
+    if (dto.type !== StockMovementType.OUT) {
+      throw new BadRequestException(
+        'Direct stock additions (IN) are disabled. Use Restock Board to receive stock.',
+      );
+    }
+
     return this.dataSource.transaction(async (manager) => {
       const item = await manager.findOne(Item, {
         where: { id: dto.itemId },
@@ -31,23 +37,19 @@ export class StockLedgerService {
         throw new NotFoundException(`Item with ID ${dto.itemId} not found`);
       }
 
-      if (dto.type === StockMovementType.OUT) {
-        if (item.quantity < dto.quantity) {
-          throw new BadRequestException(
-            `Insufficient stock for "${item.name}". Available: ${item.quantity}, requested: ${dto.quantity}`,
-          );
-        }
-        item.quantity -= dto.quantity;
-      } else {
-        item.quantity += dto.quantity;
+      if (item.quantity < dto.quantity) {
+        throw new BadRequestException(
+          `Insufficient stock for "${item.name}". Available: ${item.quantity}, requested: ${dto.quantity}`,
+        );
       }
 
+      item.quantity -= dto.quantity;
       await manager.save(Item, item);
 
       const entry = manager.create(StockLedgerEntry, {
         itemId: item.id,
         itemName: item.name,
-        type: dto.type,
+        type: StockMovementType.OUT,
         quantity: dto.quantity,
         note: dto.note?.trim() || null,
         performedBy: userId,

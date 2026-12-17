@@ -42,41 +42,24 @@ describe('StockLedgerService', () => {
     service = module.get<StockLedgerService>(StockLedgerService);
   });
 
-  it('adds quantity and saves a trimmed IN ledger entry with row lock', async () => {
-    const item = { id: 22, name: 'pen', quantity: 15 };
-    mockManager.findOne.mockResolvedValue(item);
-    mockManager.create.mockImplementation((_entity: unknown, data: unknown) => data);
-    mockManager.save.mockImplementation(async (_entity: unknown, data: unknown) => data);
+  it('rejects direct IN movements because stock additions must go through Restock Board', async () => {
+    await expect(
+      service.recordMovement(
+        {
+          itemId: 22,
+          type: StockMovementType.IN,
+          quantity: 5,
+          note: 'Manual add attempt',
+        },
+        1,
+      ),
+    ).rejects.toThrow(BadRequestException);
 
-    const result = await service.recordMovement(
-      {
-        itemId: 22,
-        type: StockMovementType.IN,
-        quantity: 5,
-        note: '  Restock arrived  ',
-      },
-      1,
-    );
-
-    expect(mockManager.findOne).toHaveBeenCalledWith(Item, {
-      where: { id: 22 },
-      lock: { mode: 'pessimistic_write' },
-    });
-    expect(result).toEqual({
-      updatedQuantity: 20,
-      entry: {
-        itemId: 22,
-        itemName: 'pen',
-        type: StockMovementType.IN,
-        quantity: 5,
-        note: 'Restock arrived',
-        performedBy: 1,
-      },
-    });
-    expect(mockManager.save).toHaveBeenCalledTimes(2);
+    expect(mockDataSource.transaction).not.toHaveBeenCalled();
+    expect(mockManager.save).not.toHaveBeenCalled();
   });
 
-  it('subtracts quantity on a valid OUT movement', async () => {
+  it('subtracts quantity and saves a trimmed OUT ledger entry with row lock', async () => {
     const item = { id: 22, name: 'pen', quantity: 15 };
     mockManager.findOne.mockResolvedValue(item);
     mockManager.create.mockImplementation((_entity: unknown, data: unknown) => data);
@@ -87,17 +70,27 @@ describe('StockLedgerService', () => {
         itemId: 22,
         type: StockMovementType.OUT,
         quantity: 4,
+        note: '  [Sale] Rahul  ',
       },
       2,
     );
 
-    expect(result.updatedQuantity).toBe(11);
-    expect(result.entry).toMatchObject({
-      type: StockMovementType.OUT,
-      quantity: 4,
-      note: null,
-      performedBy: 2,
+    expect(mockManager.findOne).toHaveBeenCalledWith(Item, {
+      where: { id: 22 },
+      lock: { mode: 'pessimistic_write' },
     });
+    expect(result).toEqual({
+      updatedQuantity: 11,
+      entry: {
+        itemId: 22,
+        itemName: 'pen',
+        type: StockMovementType.OUT,
+        quantity: 4,
+        note: '[Sale] Rahul',
+        performedBy: 2,
+      },
+    });
+    expect(mockManager.save).toHaveBeenCalledTimes(2);
   });
 
   it('throws BadRequestException when OUT quantity exceeds available stock', async () => {
@@ -124,7 +117,7 @@ describe('StockLedgerService', () => {
       service.recordMovement(
         {
           itemId: 999,
-          type: StockMovementType.IN,
+          type: StockMovementType.OUT,
           quantity: 5,
         },
         1,

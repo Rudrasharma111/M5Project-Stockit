@@ -1,3 +1,7 @@
+from app.core.security import hash_password
+from app.database import SessionLocal
+from app.models import User
+
 ITEM = {
     "name": "Keyboard",
     "category": "Electronics",
@@ -29,14 +33,83 @@ def test_item_crud(client, staff_headers):
     assert client.get(f"/items/{item_id}", headers=staff_headers).status_code == 200
     updated = client.put(
         f"/items/{item_id}",
-        json={**ITEM, "category": "  Office Supplies  ", "brand": "  Dell  ", "quantity": 3},
+        json={**ITEM, "category": "  Office Supplies  ", "brand": "  Dell  "},
         headers=staff_headers,
     )
     assert updated.status_code == 200
     assert updated.json()["category"] == "Office Supplies"
     assert updated.json()["brand"] == "Dell"
+    assert updated.json()["quantity"] == ITEM["quantity"]
 
     assert client.post("/items", json={**ITEM, "quantity": -1}, headers=staff_headers).status_code == 422
+
+
+def test_quantity_rbac_on_edit(client, staff_headers, admin_headers):
+    item_id = client.post("/items", json=ITEM, headers=staff_headers).json()["id"]
+
+    blocked = client.put(f"/items/{item_id}", json={**ITEM, "quantity": 3}, headers=staff_headers)
+    assert blocked.status_code == 403
+
+    admin_ok = client.put(f"/items/{item_id}", json={**ITEM, "quantity": 3}, headers=admin_headers)
+    assert admin_ok.status_code == 200
+    assert admin_ok.json()["quantity"] == 3
+
+    with SessionLocal() as db:
+        db.add(
+            User(
+                name="Manager",
+                email="manager@example.com",
+                password_hash=hash_password("managerpass123"),
+                role="inventory_manager",
+            )
+        )
+        db.commit()
+    mgr_login = client.post(
+        "/auth/login",
+        json={"email": "manager@example.com", "password": "managerpass123"},
+    )
+    mgr_headers = {"Authorization": f"Bearer {mgr_login.json()['access_token']}"}
+    mgr_ok = client.put(f"/items/{item_id}", json={**ITEM, "quantity": 0}, headers=mgr_headers)
+    assert mgr_ok.status_code == 200
+    assert mgr_ok.json()["quantity"] == 0
+
+    zero_ok = client.put(
+        f"/items/{item_id}",
+        json={**ITEM, "quantity": 0, "price": 99.5},
+        headers=staff_headers,
+    )
+    assert zero_ok.status_code == 200
+    assert zero_ok.json()["price"] == 99.5
+
+
+def test_list_items_search_and_sort(client, staff_headers):
+    client.post(
+        "/items",
+        json={"name": "Keyboard", "category": "Electronics", "brand": "Logitech", "quantity": 10, "price": 1200},
+        headers=staff_headers,
+    )
+    client.post(
+        "/items",
+        json={"name": "Rice Bag", "category": "Grocery", "brand": "India Gate", "quantity": 25, "price": 800},
+        headers=staff_headers,
+    )
+    client.post(
+        "/items",
+        json={"name": "USB Hub", "category": "Electronics", "brand": "Anker", "quantity": 5, "price": 2000},
+        headers=staff_headers,
+    )
+
+    by_search = client.get("/items?search=logi", headers=staff_headers).json()
+    assert [i["name"] for i in by_search["items"]] == ["Keyboard"]
+
+    by_cat_sort = client.get("/items?category=Electronics&sort=price_desc", headers=staff_headers).json()
+    assert [i["name"] for i in by_cat_sort["items"]] == ["USB Hub", "Keyboard"]
+
+    by_qty = client.get("/items?sort=qty_asc", headers=staff_headers).json()
+    assert [i["name"] for i in by_qty["items"]] == ["USB Hub", "Keyboard", "Rice Bag"]
+
+    by_brand = client.get("/items?brand=Anker", headers=staff_headers).json()
+    assert [i["name"] for i in by_brand["items"]] == ["USB Hub"]
 
 
 def test_item_category_and_brand_validation(client, staff_headers):

@@ -13,6 +13,7 @@ import {
   createItemApi,
   deleteItemApi,
   getItemsApi,
+  ItemSort,
   updateItemApi,
 } from "./itemsApi";
 
@@ -22,6 +23,17 @@ const MAX_PRICE = 99999999.99;
 const MAX_CATALOG_LEN = 60;
 const RUPEE = "\u20B9";
 const EN_DASH = "\u2013";
+
+const SORT_LABELS: { value: ItemSort; label: string }[] = [
+  { value: "id_asc", label: "ID: Oldest first" },
+  { value: "id_desc", label: "ID: Newest first" },
+  { value: "name_asc", label: `Name: A${EN_DASH}Z` },
+  { value: "name_desc", label: `Name: Z${EN_DASH}A` },
+  { value: "qty_asc", label: "Stock: Low to High" },
+  { value: "qty_desc", label: "Stock: High to Low" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+];
 
 function formatINR(amount: number) {
   return `${RUPEE}${amount.toLocaleString("en-IN", {
@@ -42,17 +54,24 @@ export function ItemsTable() {
   const { role } = useAuth();
   const canEdit =
     role === "admin" || role === "inventory_manager" || role === "staff";
+  const canEditQuantity = role === "admin" || role === "inventory_manager";
   const canDelete = role === "admin" || role === "inventory_manager";
 
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [sort, setSort] = useState<ItemSort>("id_asc");
+
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
-  const [loadedPage, setLoadedPage] = useState<number | null>(null);
+  const [loadedKey, setLoadedKey] = useState("");
   const [error, setError] = useState("");
-  const isLoading = loadedPage !== page;
 
-  // Form state (used for both Add New Product and Edit Product)
+  const queryKey = `${page}|${debouncedSearch}|${categoryFilter}|${sort}`;
+  const isLoading = loadedKey !== queryKey;
+
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [name, setName] = useState("");
@@ -64,22 +83,46 @@ export function ItemsTable() {
   const [price, setPrice] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  const loadItems = useCallback(async (targetPage: number) => {
-    setError("");
-    try {
-      const data = await getItemsApi(targetPage, PAGE_LIMIT);
-      setItems(data.items);
-      setTotal(data.total);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load products");
-    } finally {
-      setLoadedPage(targetPage);
-    }
-  }, []);
+  const isQtyReadOnly = Boolean(editingItem && !canEditQuantity);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const loadItems = useCallback(
+    async (targetPage: number) => {
+      const targetKey = `${targetPage}|${debouncedSearch}|${categoryFilter}|${sort}`;
+      setError("");
+      try {
+        const data = await getItemsApi(targetPage, PAGE_LIMIT, {
+          search: debouncedSearch || undefined,
+          category: categoryFilter || undefined,
+          sort,
+        });
+        setItems(data.items);
+        setTotal(data.total);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to load products",
+        );
+      } finally {
+        setLoadedKey(targetKey);
+      }
+    },
+    [debouncedSearch, categoryFilter, sort],
+  );
 
   useEffect(() => {
     let active = true;
-    getItemsApi(page, PAGE_LIMIT)
+    const targetKey = `${page}|${debouncedSearch}|${categoryFilter}|${sort}`;
+    getItemsApi(page, PAGE_LIMIT, {
+      search: debouncedSearch || undefined,
+      category: categoryFilter || undefined,
+      sort,
+    })
       .then((data) => {
         if (!active) return;
         setItems(data.items);
@@ -88,16 +131,18 @@ export function ItemsTable() {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load products");
+        setError(
+          err instanceof Error ? err.message : "Failed to load products",
+        );
       })
       .finally(() => {
-        if (active) setLoadedPage(page);
+        if (active) setLoadedKey(targetKey);
       });
 
     return () => {
       active = false;
     };
-  }, [page]);
+  }, [page, debouncedSearch, categoryFilter, sort]);
 
   function goToPage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
@@ -108,6 +153,14 @@ export function ItemsTable() {
     }
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
+  }
+
+  function clearFilters() {
+    setSearchInput("");
+    setDebouncedSearch("");
+    setCategoryFilter("");
+    setSort("id_asc");
+    if (page !== 1) goToPage(1);
   }
 
   function openCreateForm() {
@@ -226,16 +279,22 @@ export function ItemsTable() {
       return;
     }
 
-    const parsedQty = Number(quantity);
-    if (
-      !Number.isInteger(parsedQty) ||
-      parsedQty < 1 ||
-      parsedQty > MAX_QUANTITY
-    ) {
-      setError(
-        `Quantity must be a whole number between 1 and ${MAX_QUANTITY.toLocaleString("en-IN")}.`,
-      );
-      return;
+    let parsedQty: number;
+    if (editingItem && !canEditQuantity) {
+      parsedQty = editingItem.quantity;
+    } else {
+      parsedQty = Number(quantity);
+      const minQty = editingItem ? 0 : 1;
+      if (
+        !Number.isInteger(parsedQty) ||
+        parsedQty < minQty ||
+        parsedQty > MAX_QUANTITY
+      ) {
+        setError(
+          `Quantity must be a whole number between ${minQty} and ${MAX_QUANTITY.toLocaleString("en-IN")}.`,
+        );
+        return;
+      }
     }
 
     const parsedPrice = Number(price);
@@ -291,10 +350,16 @@ export function ItemsTable() {
     }
   }
 
-  const previewQty = Math.max(0, Number(quantity) || 0);
+  const previewQty =
+    editingItem && !canEditQuantity
+      ? editingItem.quantity
+      : Math.max(0, Number(quantity) || 0);
   const previewPrice = Math.max(0, Number(price) || 0);
   const previewTotal = previewQty * previewPrice;
 
+  const hasActiveFilters = Boolean(
+    searchInput.trim() || categoryFilter || sort !== "id_asc",
+  );
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
   return (
@@ -304,7 +369,9 @@ export function ItemsTable() {
           <h1 className="text-2xl font-semibold text-gray-900">
             Product Inventory
           </h1>
-          <p className="text-sm text-gray-500">Total products: {total}</p>
+          <p className="text-sm text-gray-500">
+            {hasActiveFilters ? "Matching products" : "Total products"}: {total}
+          </p>
         </div>
 
         {canEdit && (
@@ -429,19 +496,34 @@ export function ItemsTable() {
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Quantity (1 {EN_DASH} {MAX_QUANTITY.toLocaleString("en-IN")}){" "}
+                Quantity ({editingItem ? "0" : "1"} {EN_DASH}{" "}
+                {MAX_QUANTITY.toLocaleString("en-IN")}){" "}
                 <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
-                min={1}
+                min={editingItem ? 0 : 1}
                 max={MAX_QUANTITY}
                 step={1}
                 required
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+                readOnly={isQtyReadOnly}
+                aria-readonly={isQtyReadOnly}
+                value={isQtyReadOnly && editingItem ? editingItem.quantity : quantity}
+                onChange={(e) => {
+                  if (!isQtyReadOnly) setQuantity(e.target.value);
+                }}
+                className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
+                  isQtyReadOnly
+                    ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500"
+                    : "border-gray-300 bg-white text-gray-900 focus:border-blue-600"
+                }`}
               />
+              {isQtyReadOnly && (
+                <p className="mt-1 text-xs text-gray-500">
+                  Read-only for staff. Use Restock Board or Sell &amp; Ledger to
+                  update stock.
+                </p>
+              )}
             </div>
 
             <div>
@@ -500,6 +582,62 @@ export function ItemsTable() {
         </form>
       )}
 
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => {
+            setSearchInput(e.target.value);
+            if (page !== 1) goToPage(1);
+          }}
+          placeholder="Search product, category or brand..."
+          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+        />
+
+        <select
+          aria-label="Filter by category"
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            if (page !== 1) goToPage(1);
+          }}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+        >
+          <option value="">All Categories</option>
+          {CATEGORY_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Sort products"
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as ItemSort);
+            if (page !== 1) goToPage(1);
+          }}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+        >
+          {SORT_LABELS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         {isLoading ? (
           <div className="p-8 text-center text-sm text-gray-500">
@@ -507,7 +645,9 @@ export function ItemsTable() {
           </div>
         ) : items.length === 0 ? (
           <div className="p-8 text-center text-sm text-gray-500">
-            No products found.
+            {hasActiveFilters
+              ? "No products match your search or filter."
+              : "No products found."}
           </div>
         ) : (
           <div className="overflow-x-auto">
