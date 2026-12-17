@@ -18,6 +18,10 @@ export interface SignupPayload {
   password: string;
 }
 
+export interface GoogleLoginPayload {
+  id_token: string;
+}
+
 export interface AuthResponse {
   access_token: string;
   token_type: string;
