@@ -1,3 +1,5 @@
+export const instant = false;
+
 import { RestockBoard } from "@/features/restock-orders/RestockBoard";
 
 export default function RestockBoardPage() {
