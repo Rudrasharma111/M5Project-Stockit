@@ -30,10 +30,7 @@ export class RestockOrdersController {
 
   @Post()
   @Roles('admin', 'inventory_manager', 'staff')
-  create(
-    @Body() dto: CreateRestockOrderDto,
-    @Req() req: { user: AuthUser },
-  ) {
+  create(@Body() dto: CreateRestockOrderDto, @Req() req: { user: AuthUser }) {
     return this.restockOrdersService.create(dto, req.user.userId);
   }
 
@@ -51,7 +48,7 @@ export class RestockOrdersController {
   }
 
   @Patch(':id/status')
-  @Roles('admin', 'inventory_manager', 'staff')
+  @Roles('admin', 'inventory_manager')
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateRestockStatusDto,
