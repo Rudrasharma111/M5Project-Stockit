@@ -4,6 +4,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -13,6 +14,7 @@ export class CreateStockLedgerDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   itemId: number;
 
   @IsEnum(StockMovementType)
@@ -21,6 +23,7 @@ export class CreateStockLedgerDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(10000)
   quantity: number;
 
   @IsOptional()

@@ -1,9 +1,11 @@
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
-from app.config import ADMIN_EMAIL, ADMIN_PASSWORD, CORS_ORIGINS, GOOGLE_CLIENT_ID
+from fastapi.responses import HTMLResponse, JSONResponse
+from slowapi.errors import RateLimitExceeded
+from app.config import ADMIN_EMAIL, ADMIN_PASSWORD, GOOGLE_CLIENT_ID
+from app.core.rate_limit import limiter
 from app.database.database import SessionLocal
 from app.pages.login_page import LOGIN_PAGE
 from app.models.models import User
@@ -29,6 +31,13 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="Inventory Service", lifespan=lifespan)
+app.state.limiter = limiter
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many attempts. Please wait a minute and try again."},
+    )
 
 _cors_raw = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 _cors_origins = [o.strip().rstrip("/") for o in _cors_raw.split(",") if o.strip()]

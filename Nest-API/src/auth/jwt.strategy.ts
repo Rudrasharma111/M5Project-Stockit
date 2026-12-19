@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { DataSource } from 'typeorm';
 
 export interface JwtPayload {
   sub: string;
@@ -19,7 +20,10 @@ export interface AuthUser {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(configService: ConfigService) {
+  constructor(
+    configService: ConfigService,
+    private readonly dataSource: DataSource,
+  ) {
     const secret = configService.get<string>('SECRET_KEY');
     if (!secret) {
       throw new Error('SECRET_KEY is missing in Nest-API/.env');
@@ -33,14 +37,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload): AuthUser {
+  async validate(payload: JwtPayload): Promise<AuthUser> {
     const userId = Number(payload?.sub);
-    if (!userId || !payload?.role) {
+    if (!Number.isInteger(userId) || userId <= 0 || !payload?.role) {
       throw new UnauthorizedException('Invalid token payload');
     }
-    if (payload.role === 'pending') {
+
+    const rows: Array<{ role: string }> = await this.dataSource.query(
+      'SELECT role FROM users WHERE id = $1 LIMIT 1',
+      [userId],
+    );
+
+    if (!rows.length) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+
+    const currentRole = rows[0].role;
+    if (currentRole === 'pending') {
       throw new ForbiddenException('Account is pending admin approval');
     }
-    return { userId, role: payload.role };
+
+    return { userId, role: currentRole };
   }
 }

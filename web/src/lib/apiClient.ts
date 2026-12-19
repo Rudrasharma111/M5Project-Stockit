@@ -10,6 +10,20 @@ export class ApiError extends Error {
   }
 }
 
+export function handleUnauthorized(): void {
+  if (typeof window === "undefined") return;
+
+  localStorage.removeItem("token");
+  sessionStorage.removeItem("token");
+  localStorage.removeItem("user");
+  sessionStorage.removeItem("user");
+
+  const path = window.location.pathname;
+  if (path !== "/login" && path !== "/signup") {
+    window.location.replace("/login");
+  }
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -38,6 +52,11 @@ export async function apiClient<T>(
         message = errorData.detail;
       }
     } catch {}
+
+    if (response.status === 401 && token) {
+      handleUnauthorized();
+    }
+
     throw new ApiError(message, response.status);
   }
 

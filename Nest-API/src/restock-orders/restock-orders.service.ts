@@ -55,10 +55,12 @@ export class RestockOrdersService {
     return this.orderRepo.save(order);
   }
 
-  async findAll(status?: RestockStatus): Promise<RestockOrder[]> {
+  async findAll(status?: RestockStatus, limit = 100): Promise<RestockOrder[]> {
+    const safeLimit = Math.min(500, Math.max(1, limit || 100));
     return this.orderRepo.find({
       where: status ? { status } : {},
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: safeLimit,
     });
   }
 

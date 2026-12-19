@@ -38,8 +38,9 @@ export class RestockOrdersController {
   findAll(
     @Query('status', new ParseEnumPipe(RestockStatus, { optional: true }))
     status?: RestockStatus,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ) {
-    return this.restockOrdersService.findAll(status);
+    return this.restockOrdersService.findAll(status, limit);
   }
 
   @Get(':id')

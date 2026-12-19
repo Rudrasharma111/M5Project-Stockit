@@ -90,7 +90,7 @@ export default function DashboardLayout({
 
           <div className="flex shrink-0 items-center gap-3">
             <span className="rounded-md bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-800">
-              {role === "admin" ? "Admin" : (role ?? "User")}
+              {role === "admin" ? "Admin" : roleSubtitle}
             </span>
             <button
               type="button"
