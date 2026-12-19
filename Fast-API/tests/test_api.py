@@ -1,6 +1,7 @@
 from app.core.security import hash_password
 from app.database import SessionLocal
 from app.models import User
+from sqlalchemy import text
 
 ITEM = {
     "name": "Keyboard",
@@ -137,3 +138,17 @@ def test_pending_user_blocked(client):
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     assert client.get("/items", headers=headers).status_code == 403
     assert client.post("/items", json=ITEM, headers=headers).status_code == 403
+
+def test_delete_blocked_when_item_has_history(client, staff_headers, admin_headers):
+    item_id = client.post("/items", json=ITEM, headers=staff_headers).json()["id"]
+    with SessionLocal() as db:
+        db.execute(text("CREATE TABLE stock_ledger (id INTEGER PRIMARY KEY, item_id INTEGER)"))
+        db.execute(text("INSERT INTO stock_ledger (item_id) VALUES (:id)"), {"id": item_id})
+        db.commit()
+    try:
+        assert client.delete(f"/items/{item_id}", headers=admin_headers).status_code == 409
+    finally:
+        with SessionLocal() as db:
+            db.execute(text("DROP TABLE stock_ledger"))
+            db.commit()
+    assert client.delete(f"/items/{item_id}", headers=admin_headers).status_code == 204

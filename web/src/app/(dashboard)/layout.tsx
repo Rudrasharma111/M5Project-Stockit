@@ -78,8 +78,9 @@ export default function DashboardLayout({
             </span>
             <div className="min-w-0 leading-tight">
               <h2 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
-                Hello Rudra
+                Welcome back
               </h2>
+
               <p className="truncate text-xs font-medium text-slate-500">
                 {roleSubtitle}
               </p>
@@ -89,7 +90,7 @@ export default function DashboardLayout({
 
           <div className="flex shrink-0 items-center gap-3">
             <span className="rounded-md bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-800">
-              {role === "admin" ? "Admin" : role ?? "User"}
+              {role === "admin" ? "Admin" : (role ?? "User")}
             </span>
             <button
               type="button"
