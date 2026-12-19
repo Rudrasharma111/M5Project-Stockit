@@ -1,6 +1,6 @@
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_
+from sqlalchemy import inspect, or_, text
 from sqlalchemy.orm import Session
 from app.database.database import get_db
 from app.models.models import Item, User
@@ -19,6 +19,16 @@ SORT_OPTIONS = {
     "price_asc": Item.price.asc(),
     "price_desc": Item.price.desc(),
 }
+
+
+def has_history(item_id: int, db: Session) -> bool:
+    existing = inspect(db.get_bind()).get_table_names()
+    for table in ("stock_ledger", "restock_orders"):
+        if table in existing:
+            row = db.execute(text(f"SELECT 1 FROM {table} WHERE item_id = :id LIMIT 1"), {"id": item_id}).first()
+            if row:
+                return True
+    return False
 
 
 def get_item_or_404(item_id: int, db: Session) -> Item:
@@ -111,5 +121,8 @@ def update_item(
 
 @router.delete("/{item_id}", status_code=204, dependencies=[Depends(require_admin_or_manager)])
 def delete_item(item_id: int, db: Session = Depends(get_db)):
-    db.delete(get_item_or_404(item_id, db))
+    item = get_item_or_404(item_id, db)
+    if has_history(item_id, db):
+        raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
+    db.delete(item)
     db.commit()
