@@ -86,11 +86,7 @@ export function GoogleSignInButton({
   if (!clientId) {
     return (
       <div className="rounded-xl border border-[#E2E8F0] bg-[#F1F4F6]/60 px-4 py-2.5 text-center text-xs text-[#64748B]">
-        Google Sign-In ke liye{" "}
-        <code className="font-mono font-semibold text-[#0F172A]">
-          NEXT_PUBLIC_GOOGLE_CLIENT_ID
-        </code>{" "}
-        set karein (web/.env.local).
+        Set <code className="font-mono font-semibold text-[#0F172A]">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> in web/.env.local to enable Google Sign-In.
       </div>
     );
   }

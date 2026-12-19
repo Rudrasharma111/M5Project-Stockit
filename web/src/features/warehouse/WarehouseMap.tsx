@@ -335,7 +335,7 @@ export function WarehouseMap() {
               type="button"
               onClick={handleRecenter}
               disabled={mapState !== "ready"}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-50"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
             >
               Recenter Pin
             </button>
@@ -343,19 +343,19 @@ export function WarehouseMap() {
               href={externalMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700"
+              className="rounded-lg bg-[#0F3D3E] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#0A2E2F]"
             >
               Open in Google Maps
             </a>
           </div>
         </div>
 
-        <div className="relative h-[420px] w-full bg-gray-100">
+        <div className="relative h-[420px] w-full bg-slate-100">
           <div ref={mapContainerRef} className="h-full w-full" />
 
           {mapState === "loading" && (
-            <div className="absolute inset-0 flex animate-pulse flex-col items-center justify-center bg-gray-100 text-sm text-slate-500">
-              <span className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+            <div className="absolute inset-0 flex animate-pulse flex-col items-center justify-center bg-slate-100 text-sm text-slate-500">
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#0F3D3E] border-t-transparent" />
               <span className="mt-2">Loading Google Maps...</span>
             </div>
           )}
@@ -383,9 +383,9 @@ export function WarehouseMap() {
                 Reverse-Geocoded Address
               </span>
               {addressState.status === "loading" ? (
-                <div className="mt-1 h-4 w-3/4 animate-pulse rounded bg-gray-200" />
+                <div className="mt-1 h-4 w-3/4 animate-pulse rounded bg-slate-200" />
               ) : (
-                <p className="mt-0.5 text-gray-800">{addressState.text}</p>
+                <p className="mt-0.5 text-slate-800">{addressState.text}</p>
               )}
             </div>
 
@@ -393,7 +393,7 @@ export function WarehouseMap() {
               <span className="block text-xs font-medium text-slate-500">
                 Coordinates
               </span>
-              <p className="mt-0.5 font-mono text-xs text-gray-700">
+              <p className="mt-0.5 font-mono text-xs text-slate-700">
                 {PARSED_LAT.toFixed(5)}, {PARSED_LNG.toFixed(5)}
               </p>
             </div>

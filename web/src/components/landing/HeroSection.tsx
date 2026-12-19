@@ -16,7 +16,7 @@ export function HeroSection() {
 
           <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[54px]">
             Streamline Your{" "}
-            <span className="text-[#003B4A]">Inventory Operations</span>
+            <span className="text-[#0F3D3E]">Inventory Operations</span>
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-[#64748B] sm:text-lg">
@@ -29,7 +29,7 @@ export function HeroSection() {
           <div className="flex flex-col items-stretch gap-3.5 pt-2 sm:flex-row sm:items-center">
             <Link
               href="/signup"
-              className="flex items-center justify-center gap-2 rounded-xl border border-transparent bg-[#003B4A] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(0,59,74,0.38)] transition-all hover:border-[#F59E0B]/60 hover:bg-[#002B36] active:scale-[0.985]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0F3D3E] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(15,61,62,0.38)] transition-all hover:border-[#F59E0B]/60 hover:bg-[#0A2E2F] active:scale-[0.985]"
             >
               <span>Request Staff Access</span>
               <svg
@@ -51,14 +51,14 @@ export function HeroSection() {
               href="/login"
               className="flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-6 py-3.5 text-sm font-semibold text-[#0F172A] transition-all hover:bg-[#F1F4F6] active:scale-[0.985]"
             >
-              <span>Worker Sign In</span>
+              <span>Staff Sign In</span>
             </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs font-medium text-[#64748B]">
             <span className="inline-flex items-center gap-1.5">
               <svg
-                className="h-4 w-4 text-[#003B4A]"
+                className="h-4 w-4 text-[#0F3D3E]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.2"
@@ -75,7 +75,7 @@ export function HeroSection() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <svg
-                className="h-4 w-4 text-[#003B4A]"
+                className="h-4 w-4 text-[#0F3D3E]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.2"
@@ -92,7 +92,7 @@ export function HeroSection() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <svg
-                className="h-4 w-4 text-[#003B4A]"
+                className="h-4 w-4 text-[#0F3D3E]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.2"
@@ -112,7 +112,7 @@ export function HeroSection() {
 
         {/* Right Side: Petrol Teal Card with Tilted Dashboard Preview */}
         <div className="lg:col-span-6">
-          <div className="relative flex min-h-[400px] flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#003B4A] via-[#003B4A] to-[#002B36] p-7 pb-0 shadow-[0_30px_80px_-16px_rgba(0,25,34,0.5)] sm:min-h-[460px] sm:p-10 sm:pb-0">
+          <div className="relative flex min-h-[400px] flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F3D3E] via-[#0F3D3E] to-[#0A2E2F] p-7 pb-0 shadow-[0_30px_80px_-16px_rgba(0,25,34,0.5)] sm:min-h-[460px] sm:p-10 sm:pb-0">
             {/* Background subtle squares: Top-Right */}
             <div
               className="pointer-events-none absolute right-3 top-3 h-48 w-48 opacity-90"
@@ -217,7 +217,7 @@ export function HeroSection() {
                 <div className="flex w-20 shrink-0 flex-col gap-2 pt-0.5 sm:w-24">
                   <div className="flex items-center gap-1.5 px-1 pb-2">
                     <svg
-                      className="h-4 w-4 text-[#003B4A]"
+                      className="h-4 w-4 text-[#0F3D3E]"
                       viewBox="0 0 36 36"
                       fill="none"
                       aria-hidden="true"
@@ -234,7 +234,7 @@ export function HeroSection() {
                       Stockit
                     </span>
                   </div>
-                  <div className="flex h-6 items-center rounded-md bg-[#003B4A] px-2">
+                  <div className="flex h-6 items-center rounded-md bg-[#0F3D3E] px-2">
                     <div className="h-1.5 w-12 rounded-full bg-white/85" />
                   </div>
                   <div className="flex h-6 items-center rounded-md bg-[#F1F4F6] px-2">
@@ -284,7 +284,7 @@ export function HeroSection() {
                           cy="18"
                           r="14"
                           fill="none"
-                          stroke="#003B4A"
+                          stroke="#0F3D3E"
                           strokeWidth="4"
                           strokeDasharray="66 88"
                           strokeLinecap="round"
@@ -332,7 +332,7 @@ export function HeroSection() {
                       <span className="text-[11px] font-bold text-[#0F172A]">
                         Analytics
                       </span>
-                      <span className="rounded-full bg-[#E6F0F3] px-2 py-0.5 text-[9px] font-semibold text-[#003B4A]">
+                      <span className="rounded-full bg-[#E6F0F3] px-2 py-0.5 text-[9px] font-semibold text-[#0F3D3E]">
                         Weekly
                       </span>
                     </div>
@@ -352,12 +352,12 @@ export function HeroSection() {
                         >
                           <stop
                             offset="0%"
-                            stopColor="#003B4A"
+                            stopColor="#0F3D3E"
                             stopOpacity="0.18"
                           />
                           <stop
                             offset="100%"
-                            stopColor="#003B4A"
+                            stopColor="#0F3D3E"
                             stopOpacity="0"
                           />
                         </linearGradient>
@@ -399,7 +399,7 @@ export function HeroSection() {
                       />
                       <path
                         d="M12 72 L78 40 L144 52 L210 22 L274 36 L310 14"
-                        stroke="#003B4A"
+                        stroke="#0F3D3E"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -409,10 +409,10 @@ export function HeroSection() {
                         cy="40"
                         r="3"
                         fill="#FFFFFF"
-                        stroke="#003B4A"
+                        stroke="#0F3D3E"
                         strokeWidth="2"
                       />
-                      <circle cx="210" cy="22" r="3.5" fill="#003B4A" />
+                      <circle cx="210" cy="22" r="3.5" fill="#0F3D3E" />
                       <text
                         x="10"
                         y="96"

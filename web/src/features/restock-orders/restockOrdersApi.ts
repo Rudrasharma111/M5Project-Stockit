@@ -13,10 +13,6 @@ export function getRestockOrdersApi(status?: RestockStatus) {
   return nestApiClient<RestockOrder[]>(`/restock-orders${query}`);
 }
 
-export function getRestockOrderApi(id: number) {
-  return nestApiClient<RestockOrder>(`/restock-orders/${id}`);
-}
-
 export function createRestockOrderApi(payload: CreateRestockOrderPayload) {
   return nestApiClient<RestockOrder>("/restock-orders", {
     method: "POST",

@@ -15,7 +15,7 @@ export function HomeNavbar() {
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#003B4A" />
+            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#0F3D3E" />
             <path d="M18 4L30 10.5L18 17L6 10.5L18 4Z" fill="#D99B52" />
             <path d="M18 17L30 10.5V23.5L18 30V17Z" fill="#B37733" />
             <path d="M13 7.3L24 13.7L21.6 15L10.6 8.6L13 7.3Z" fill="#FBBF24" />
@@ -29,16 +29,16 @@ export function HomeNavbar() {
           className="hidden items-center gap-8 text-sm font-medium text-[#64748B] md:flex"
           aria-label="Primary Navigation"
         >
-          <a href="#features" className="transition-colors hover:text-[#003B4A]">
+          <a href="#features" className="transition-colors hover:text-[#0F3D3E]">
             Features
           </a>
-          <a href="#access-flow" className="transition-colors hover:text-[#003B4A]">
+          <a href="#access-flow" className="transition-colors hover:text-[#0F3D3E]">
             Access Flow
           </a>
-          <a href="#modules" className="transition-colors hover:text-[#003B4A]">
+          <a href="#modules" className="transition-colors hover:text-[#0F3D3E]">
             Modules
           </a>
-          <a href="#support" className="transition-colors hover:text-[#003B4A]">
+          <a href="#support" className="transition-colors hover:text-[#0F3D3E]">
             Support
           </a>
         </nav>
@@ -46,13 +46,13 @@ export function HomeNavbar() {
         <div className="flex items-center gap-2.5 sm:gap-3">
           <Link
             href="/login"
-            className="rounded-xl border border-transparent px-3.5 py-2 text-sm font-semibold text-[#003B4A] transition-all hover:border-[#003B4A]/20 hover:bg-[#E6F0F3] sm:px-4"
+            className="rounded-xl border border-transparent px-3.5 py-2 text-sm font-semibold text-[#0F3D3E] transition-all hover:border-[#0F3D3E]/20 hover:bg-[#E6F0F3] sm:px-4"
           >
             Log in
           </Link>
           <Link
             href="/signup"
-            className="rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-bold text-[#002B36] shadow-sm transition-all hover:bg-[#FBBF24] active:scale-[0.98] sm:px-5"
+            className="rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-bold text-[#0A2E2F] shadow-sm transition-all hover:bg-[#FBBF24] active:scale-[0.98] sm:px-5"
           >
             Request Access
           </Link>

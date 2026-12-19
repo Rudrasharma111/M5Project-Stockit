@@ -69,7 +69,7 @@ export function SignupForm() {
         Create Account
       </h1>
       <p className="mt-1.5 text-sm text-[#64748B]">
-        Request access â€” an admin assigns your role after approval.
+        Request access —an admin assigns your role after approval.
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-3.5">
@@ -89,7 +89,7 @@ export function SignupForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter your full name"
-            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
+            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#0F3D3E]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D3E]/15"
           />
         </div>
 
@@ -109,7 +109,7 @@ export function SignupForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your mail"
-            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
+            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#0F3D3E]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D3E]/15"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function SignupForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-xl border border-transparent bg-[#F1F4F6] py-3 pl-4 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
+              className="w-full rounded-xl border border-transparent bg-[#F1F4F6] py-3 pl-4 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#0F3D3E]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D3E]/15"
             />
             <button
               type="button"
@@ -178,7 +178,7 @@ export function SignupForm() {
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-[#003B4A]/20 bg-[#E6F0F3] px-3.5 py-2.5 text-xs font-medium text-[#002B36]"
+            className="rounded-xl border border-[#0F3D3E]/20 bg-[#E6F0F3] px-3.5 py-2.5 text-xs font-medium text-[#0A2E2F]"
           >
             {error}
           </p>
@@ -187,7 +187,7 @@ export function SignupForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-1 w-full rounded-xl bg-[#003B4A] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(0,59,74,0.38)] transition-all hover:bg-[#002B36] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
+          className="mt-1 w-full rounded-xl bg-[#0F3D3E] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(15,61,62,0.38)] transition-all hover:bg-[#0A2E2F] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
@@ -212,7 +212,7 @@ export function SignupForm() {
         Already have an account?
         <Link
           href="/login" scroll={false}
-          className="ml-1 font-bold text-[#003B4A] transition-colors hover:text-[#002B36]"
+          className="ml-1 font-bold text-[#0F3D3E] transition-colors hover:text-[#0A2E2F]"
         >
           Log in
         </Link>

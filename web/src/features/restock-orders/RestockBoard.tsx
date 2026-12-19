@@ -37,8 +37,8 @@ const COLUMNS: {
     status: "REQUESTED",
     title: "Requested",
     subtitle: "Waiting for review",
-    headerClass: "border-gray-200 bg-gray-50",
-    badgeClass: "bg-gray-200 text-gray-800",
+    headerClass: "border-slate-200 bg-slate-50",
+    badgeClass: "bg-slate-200 text-slate-800",
   },
   {
     status: "APPROVED",
@@ -99,7 +99,6 @@ function formatDateTime(value: string): string {
 export function RestockBoard() {
   const { role } = useAuth();
   const canMove =  role === "admin" || role === "inventory_manager";
-    role === "admin" || role === "inventory_manager" || role === "staff";
   const canDelete = role === "admin" || role === "inventory_manager";
 
   const [items, setItems] = useState<Item[]>([]);
@@ -450,13 +449,13 @@ export function RestockBoard() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               New Restock Request (IN)
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-slate-500">
               Create a card in Requested, then drag or advance it to Received to
               add stock and log an IN entry.
             </p>
@@ -466,7 +465,7 @@ export function RestockBoard() {
             type="button"
             onClick={() => void refreshBoard()}
             disabled={isLoading}
-            className="self-start rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 sm:self-auto"
+            className="self-start rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 sm:self-auto"
           >
             Refresh Board
           </button>
@@ -479,7 +478,7 @@ export function RestockBoard() {
           <div className="md:col-span-3">
             <label
               htmlFor="restock-item-search"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Find Product
             </label>
@@ -490,14 +489,14 @@ export function RestockBoard() {
               value={itemSearch}
               onChange={(e) => setItemSearch(e.target.value)}
               disabled={items.length === 0 || isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
 
           <div className="md:col-span-4">
             <label
               htmlFor="restock-item"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Product (Low stock first)
             </label>
@@ -508,7 +507,7 @@ export function RestockBoard() {
               disabled={
                 filteredFormItems.length === 0 || isSubmitting || !canMove
               }
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             >
               {filteredFormItems.length === 0 ? (
                 <option value="">No matching products</option>
@@ -525,7 +524,7 @@ export function RestockBoard() {
           <div className="md:col-span-2">
             <label
               htmlFor="restock-qty"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Requested Qty
             </label>
@@ -538,7 +537,7 @@ export function RestockBoard() {
               value={requestedQty}
               onChange={(e) => setRequestedQty(e.target.value)}
               disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
 
@@ -546,7 +545,7 @@ export function RestockBoard() {
             <button
               type="submit"
               disabled={isSubmitting || !activeItemId || !canMove}
-              className="w-full rounded-lg bg-[#0f3d3e] hover:bg-[#0a2e2f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-[#0f3d3e] hover:bg-[#0a2e2f] px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Creating..." : "Create Restock Order"}
             </button>
@@ -566,20 +565,20 @@ export function RestockBoard() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <input
           type="search"
           value={boardSearch}
           onChange={(e) => setBoardSearch(e.target.value)}
           placeholder="Search order # or product..."
-          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+          className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         />
 
         <select
           aria-label="Filter restock orders by stage"
           value={stageFilter}
           onChange={(e) => setStageFilter(e.target.value as "" | RestockStatus)}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         >
           <option value="">All Stages</option>
           {COLUMNS.map((column) => (
@@ -593,7 +592,7 @@ export function RestockBoard() {
           aria-label="Sort restock orders"
           value={orderSort}
           onChange={(e) => setOrderSort(e.target.value as OrderSort)}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         >
           <option value="newest">Updated: Newest first</option>
           <option value="oldest">Updated: Oldest first</option>
@@ -605,13 +604,13 @@ export function RestockBoard() {
 
         {hasBoardFilters && (
           <>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-slate-500">
               {visibleOrders.length} / {orders.length} shown
             </span>
             <button
               type="button"
               onClick={clearBoardFilters}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               Clear
             </button>
@@ -620,7 +619,7 @@ export function RestockBoard() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center text-sm text-gray-500 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500 shadow-sm">
           Loading restock board...
         </div>
       ) : (
@@ -640,7 +639,7 @@ export function RestockBoard() {
               ALLOWED_TRANSITIONS[draggedOrder.status].includes(column.status);
             const isHovered = dragOverStatus === column.status;
 
-            let ringClass = "border-gray-200 bg-gray-50/70";
+            let ringClass = "border-slate-200 bg-slate-50/70";
             if (isHovered && isValidDropTarget) {
               ringClass = "border-[#0f3d3e] bg-blue-50/60 ring-2 ring-blue-200";
             } else if (isHovered && draggedOrder !== null) {
@@ -660,10 +659,10 @@ export function RestockBoard() {
                   className={`flex items-start justify-between rounded-t-xl border-b px-4 py-3 ${column.headerClass}`}
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-900">
+                    <h3 className="text-sm font-semibold text-slate-900">
                       {column.title}
                     </h3>
-                    <p className="text-xs text-gray-500">{column.subtitle}</p>
+                    <p className="text-xs text-slate-500">{column.subtitle}</p>
                   </div>
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-semibold ${column.badgeClass}`}
@@ -674,7 +673,7 @@ export function RestockBoard() {
 
                 <div className="flex-1 space-y-3 p-3">
                   {columnOrders.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-gray-300 px-3 py-6 text-center text-xs text-gray-400">
+                    <div className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400">
                       {hasBoardFilters
                         ? `No matching orders in ${column.title}`
                         : `No orders in ${column.title}`}
@@ -692,7 +691,7 @@ export function RestockBoard() {
                           draggable={canMove && !isLocked && !isBusy}
                           onDragStart={(e) => handleDragStart(e, order)}
                           onDragEnd={handleDragEnd}
-                          className={`rounded-lg border border-gray-200 bg-white p-3.5 shadow-sm transition-all ${
+                          className={`rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm transition-all ${
                             canMove && !isLocked
                               ? "cursor-grab active:cursor-grabbing hover:border-blue-300"
                               : ""
@@ -702,10 +701,10 @@ export function RestockBoard() {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="text-xs font-medium text-gray-400">
+                              <span className="text-xs font-medium text-slate-400">
                                 #{order.id}
                               </span>
-                              <h4 className="text-sm font-semibold text-gray-900">
+                              <h4 className="text-sm font-semibold text-slate-900">
                                 {order.itemName}
                               </h4>
                             </div>
@@ -715,14 +714,14 @@ export function RestockBoard() {
                             </span>
                           </div>
 
-                          <div className="mt-2 space-y-1 text-xs text-gray-600">
-                            <p className="text-[11px] text-gray-400">
+                          <div className="mt-2 space-y-1 text-xs text-slate-600">
+                            <p className="text-[11px] text-slate-400">
                               Item ID {order.itemId} {MID_DOT}{" "}
                               {formatDateTime(order.updatedAt)}
                             </p>
                           </div>
 
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
                             {isLocked ? (
                               <span className="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-700">
                                 Locked {MID_DOT} Restocked
@@ -736,7 +735,7 @@ export function RestockBoard() {
                                     onClick={() =>
                                       void moveOrder(order, prevStatus)
                                     }
-                                    className="rounded border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
+                                    className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                                   >
                                     {`${ARROW_LEFT} Back`}
                                   </button>

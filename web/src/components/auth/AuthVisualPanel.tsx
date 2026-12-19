@@ -1,6 +1,6 @@
 export function AuthVisualPanel() {
   return (
-    <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#003B4A] via-[#003B4A] to-[#002B36] lg:flex lg:flex-col lg:justify-between">
+    <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#0F3D3E] via-[#0F3D3E] to-[#0A2E2F] lg:flex lg:flex-col lg:justify-between">
       {/* Subtle translucent squares: Top-Right */}
       <div
         className="pointer-events-none absolute right-6 top-6 h-48 w-56 opacity-90"
@@ -54,7 +54,7 @@ export function AuthVisualPanel() {
               >
                 <path
                   d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z"
-                  fill="#003B4A"
+                  fill="#0F3D3E"
                 />
                 <path
                   d="M18 4L30 10.5L18 17L6 10.5L18 4Z"
@@ -74,7 +74,7 @@ export function AuthVisualPanel() {
               </span>
             </div>
 
-            <div className="flex h-8 items-center rounded-md bg-[#003B4A] px-2.5">
+            <div className="flex h-8 items-center rounded-md bg-[#0F3D3E] px-2.5">
               <div className="h-2 w-16 rounded-full bg-white/85" />
             </div>
             <div className="flex h-8 items-center rounded-md bg-[#F1F4F6] px-2.5">
@@ -126,7 +126,7 @@ export function AuthVisualPanel() {
                     cy="18"
                     r="13"
                     fill="none"
-                    stroke="#003B4A"
+                    stroke="#0F3D3E"
                     strokeWidth="4"
                     strokeDasharray="60 82"
                     strokeLinecap="round"
@@ -205,7 +205,7 @@ export function AuthVisualPanel() {
                 <span className="text-sm font-bold text-[#0F172A]">
                   Analytics
                 </span>
-                <span className="rounded-full bg-[#E6F0F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#003B4A]">
+                <span className="rounded-full bg-[#E6F0F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F3D3E]">
                   Weekly
                 </span>
               </div>
@@ -224,8 +224,8 @@ export function AuthVisualPanel() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#003B4A" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="#003B4A" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#0F3D3E" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#0F3D3E" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <line
@@ -265,7 +265,7 @@ export function AuthVisualPanel() {
                 />
                 <path
                   d="M14 78 L86 44 L158 58 L230 24 L302 42 L348 18"
-                  stroke="#003B4A"
+                  stroke="#0F3D3E"
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -275,10 +275,10 @@ export function AuthVisualPanel() {
                   cy="44"
                   r="3.5"
                   fill="#FFFFFF"
-                  stroke="#003B4A"
+                  stroke="#0F3D3E"
                   strokeWidth="2"
                 />
-                <circle cx="230" cy="24" r="4" fill="#003B4A" />
+                <circle cx="230" cy="24" r="4" fill="#0F3D3E" />
                 <text
                   x="10"
                   y="109"
