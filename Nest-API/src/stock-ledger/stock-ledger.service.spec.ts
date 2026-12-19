@@ -135,12 +135,14 @@ describe('StockLedgerService', () => {
     expect(mockLedgerRepo.find).toHaveBeenCalledWith({
       where: {},
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: 100,
     });
 
     await expect(service.findAll(22)).resolves.toEqual(rows);
     expect(mockLedgerRepo.find).toHaveBeenLastCalledWith({
       where: { itemId: 22 },
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: 100,
     });
   });
 });

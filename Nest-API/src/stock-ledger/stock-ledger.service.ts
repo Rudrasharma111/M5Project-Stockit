@@ -64,10 +64,12 @@ export class StockLedgerService {
     });
   }
 
-  async findAll(itemId?: number): Promise<StockLedgerEntry[]> {
+  async findAll(itemId?: number, limit = 100): Promise<StockLedgerEntry[]> {
+    const safeLimit = Math.min(500, Math.max(1, limit || 100));
     return this.ledgerRepo.find({
       where: itemId ? { itemId } : {},
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: safeLimit,
     });
   }
 }

@@ -34,6 +34,9 @@ declare global {
   }
 }
 
+let gsiInitialized = false;
+let activeCredentialCallback: ((idToken: string) => void) | null = null;
+
 interface GoogleSignInButtonProps {
   onCredential: (idToken: string) => void;
   disabled?: boolean;
@@ -43,30 +46,50 @@ export function GoogleSignInButton({
   onCredential,
   disabled = false,
 }: GoogleSignInButtonProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const callbackRef = useRef(onCredential);
+  const lastWidthRef = useRef<number>(0);
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
-    callbackRef.current = onCredential;
+    activeCredentialCallback = onCredential;
   }, [onCredential]);
 
   const renderGoogleButton = useCallback(() => {
-    if (!clientId || !containerRef.current || !window.google?.accounts?.id) {
+    if (
+      !clientId ||
+      !wrapperRef.current ||
+      !containerRef.current ||
+      !window.google?.accounts?.id
+    ) {
       return;
     }
 
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: (response) => {
-        if (response.credential) {
-          callbackRef.current(response.credential);
-        }
-      },
-    });
+    if (!gsiInitialized) {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response) => {
+          if (response.credential && activeCredentialCallback) {
+            activeCredentialCallback(response.credential);
+          }
+        },
+      });
+      gsiInitialized = true;
+    }
 
+    const measuredWidth = wrapperRef.current.offsetWidth;
+    if (measuredWidth < 120) return;
+
+    const targetWidth = Math.min(400, Math.max(200, measuredWidth));
+    if (
+      Math.abs(targetWidth - lastWidthRef.current) < 4 &&
+      containerRef.current.childElementCount > 0
+    ) {
+      return;
+    }
+
+    lastWidthRef.current = targetWidth;
     containerRef.current.innerHTML = "";
-    const width = Math.min(380, Math.max(200, containerRef.current.clientWidth || 380));
 
     window.google.accounts.id.renderButton(containerRef.current, {
       type: "standard",
@@ -74,19 +97,33 @@ export function GoogleSignInButton({
       size: "large",
       text: "continue_with",
       shape: "rectangular",
-      logo_alignment: "left",
-      width,
+      logo_alignment: "center",
+      width: targetWidth,
     });
   }, [clientId]);
 
   useEffect(() => {
     renderGoogleButton();
+
+    const el = wrapperRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      renderGoogleButton();
+    });
+    observer.observe(el);
+
+    return () => observer.disconnect();
   }, [renderGoogleButton]);
 
   if (!clientId) {
     return (
       <div className="rounded-xl border border-[#E2E8F0] bg-[#F1F4F6]/60 px-4 py-2.5 text-center text-xs text-[#64748B]">
-        Set <code className="font-mono font-semibold text-[#0F172A]">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> in web/.env.local to enable Google Sign-In.
+        Set{" "}
+        <code className="font-mono font-semibold text-[#0F172A]">
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        </code>{" "}
+        in web/.env.local to enable Google Sign-In.
       </div>
     );
   }
@@ -99,11 +136,12 @@ export function GoogleSignInButton({
         onLoad={renderGoogleButton}
       />
       <div
+        ref={wrapperRef}
         className={`flex min-h-[44px] w-full justify-center ${
           disabled ? "pointer-events-none opacity-60" : ""
         }`}
       >
-        <div ref={containerRef} className="flex w-full justify-center" />
+        <div ref={containerRef} />
       </div>
     </>
   );

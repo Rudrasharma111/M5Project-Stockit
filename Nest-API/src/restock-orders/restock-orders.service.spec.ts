@@ -100,12 +100,14 @@ describe('RestockOrdersService', () => {
     expect(mockOrderRepo.find).toHaveBeenCalledWith({
       where: {},
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: 100,
     });
 
     await expect(service.findAll(RestockStatus.REQUESTED)).resolves.toEqual(rows);
     expect(mockOrderRepo.find).toHaveBeenLastCalledWith({
       where: { status: RestockStatus.REQUESTED },
       order: { createdAt: 'DESC', id: 'DESC' },
+      take: 100,
     });
   });
 

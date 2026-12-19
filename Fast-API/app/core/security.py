@@ -12,14 +12,13 @@ from app.models.models import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
-
 def verify_password(password: str, password_hash: str) -> bool:
     return bcrypt.checkpw(password.encode(), password_hash.encode())
-
 
 
 def create_access_token(user: User) -> str:
@@ -28,10 +27,10 @@ def create_access_token(user: User) -> str:
     return jwt.encode(payload, SECRET_KEY, algorithm=JWT_ALGORITHM)
 
 
-
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: Session = Depends(get_db),) -> User:
+    db: Session = Depends(get_db),
+) -> User:
     if credentials is None:
         raise HTTPException(401, "Not authenticated")
     try:
@@ -46,12 +45,10 @@ def get_current_user(
     return user
 
 
-
 def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(403, "Your role is not allowed to do this")
     return user
-
 
 
 def require_admin_or_manager(user: User = Depends(get_current_user)) -> User:
@@ -60,12 +57,15 @@ def require_admin_or_manager(user: User = Depends(get_current_user)) -> User:
     return user
 
 
-
 def verify_google_token(token: str) -> dict:
     if not GOOGLE_CLIENT_ID:
         raise HTTPException(503, "Google login is not configured")
     try:
-        info = google_id_token.verify_oauth2_token(token, google_requests.Request(), GOOGLE_CLIENT_ID)
+        info = google_id_token.verify_oauth2_token(
+            token, google_requests.Request(), GOOGLE_CLIENT_ID
+        )
     except Exception:
         raise HTTPException(401, "Invalid Google token")
+    if not info.get("email_verified"):
+        raise HTTPException(401, "Google email is not verified")
     return info

@@ -1,4 +1,4 @@
-import { ApiError } from "./apiClient";
+import { ApiError, handleUnauthorized } from "./apiClient";
 
 const NEST_API_URL = (
   process.env.NEXT_PUBLIC_NEST_API_URL || "http://localhost:4000"
@@ -36,6 +36,11 @@ export async function nestApiClient<T>(
         message = errorData.detail;
       }
     } catch {}
+
+    if (response.status === 401 && token) {
+      handleUnauthorized();
+    }
+
     throw new ApiError(message, response.status);
   }
 

@@ -32,7 +32,8 @@ export class StockLedgerController {
   @Get()
   findAll(
     @Query('itemId', new ParseIntPipe({ optional: true })) itemId?: number,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ) {
-    return this.stockLedgerService.findAll(itemId);
+    return this.stockLedgerService.findAll(itemId, limit);
   }
 }

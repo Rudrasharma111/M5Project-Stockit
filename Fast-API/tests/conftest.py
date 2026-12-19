@@ -32,3 +32,7 @@ def admin_headers(client):
         db.add(User(name="Admin", email="admin@example.com", password_hash=hash_password("adminpass123"), role="admin"))
         db.commit()
     return login(client, "admin@example.com", "adminpass123")
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    from app.core.rate_limit import limiter
+    limiter._storage.reset()

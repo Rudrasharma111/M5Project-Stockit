@@ -98,7 +98,8 @@ function formatDateTime(value: string): string {
 
 export function RestockBoard() {
   const { role } = useAuth();
-  const canMove =  role === "admin" || role === "inventory_manager";
+  const canCreate = role === "admin" || role === "inventory_manager" || role === "staff";
+  const canMove = role === "admin" || role === "inventory_manager";
   const canDelete = role === "admin" || role === "inventory_manager";
 
   const [items, setItems] = useState<Item[]>([]);
@@ -488,7 +489,7 @@ export function RestockBoard() {
               placeholder="Search name, brand..."
               value={itemSearch}
               onChange={(e) => setItemSearch(e.target.value)}
-              disabled={items.length === 0 || isSubmitting || !canMove}
+              disabled={items.length === 0 || isSubmitting || !canCreate}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
@@ -505,7 +506,7 @@ export function RestockBoard() {
               value={activeItemId}
               onChange={(e) => setItemId(e.target.value)}
               disabled={
-                filteredFormItems.length === 0 || isSubmitting || !canMove
+                filteredFormItems.length === 0 || isSubmitting || !canCreate
               }
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             >
@@ -536,7 +537,7 @@ export function RestockBoard() {
               required
               value={requestedQty}
               onChange={(e) => setRequestedQty(e.target.value)}
-              disabled={isSubmitting || !canMove}
+              disabled={isSubmitting || !canCreate}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
@@ -544,7 +545,7 @@ export function RestockBoard() {
           <div className="flex items-end justify-end md:col-span-3">
             <button
               type="submit"
-              disabled={isSubmitting || !activeItemId || !canMove}
+              disabled={isSubmitting || !activeItemId || !canCreate}
               className="w-full rounded-lg bg-[#0f3d3e] hover:bg-[#0a2e2f] px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Creating..." : "Create Restock Order"}
