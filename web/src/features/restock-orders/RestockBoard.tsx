@@ -98,7 +98,7 @@ function formatDateTime(value: string): string {
 
 export function RestockBoard() {
   const { role } = useAuth();
-  const canMove =
+  const canMove =  role === "admin" || role === "inventory_manager";
     role === "admin" || role === "inventory_manager" || role === "staff";
   const canDelete = role === "admin" || role === "inventory_manager";
 
@@ -279,7 +279,9 @@ export function RestockBoard() {
     }
 
     if (!Number.isInteger(parsedQty) || parsedQty < 1) {
-      setErrorMessage("Requested quantity must be a whole number of at least 1.");
+      setErrorMessage(
+        "Requested quantity must be a whole number of at least 1.",
+      );
       return;
     }
 
@@ -443,7 +445,7 @@ export function RestockBoard() {
 
   const draggedOrder =
     draggedOrderId !== null
-      ? orders.find((order) => order.id === draggedOrderId) ?? null
+      ? (orders.find((order) => order.id === draggedOrderId) ?? null)
       : null;
 
   return (
@@ -503,7 +505,9 @@ export function RestockBoard() {
               id="restock-item"
               value={activeItemId}
               onChange={(e) => setItemId(e.target.value)}
-              disabled={filteredFormItems.length === 0 || isSubmitting || !canMove}
+              disabled={
+                filteredFormItems.length === 0 || isSubmitting || !canMove
+              }
               className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             >
               {filteredFormItems.length === 0 ? (
@@ -537,10 +541,6 @@ export function RestockBoard() {
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             />
           </div>
-
-          
-
-          
 
           <div className="flex items-end justify-end md:col-span-3">
             <button
@@ -578,9 +578,7 @@ export function RestockBoard() {
         <select
           aria-label="Filter restock orders by stage"
           value={stageFilter}
-          onChange={(e) =>
-            setStageFilter(e.target.value as "" | RestockStatus)
-          }
+          onChange={(e) => setStageFilter(e.target.value as "" | RestockStatus)}
           className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         >
           <option value="">All Stages</option>
