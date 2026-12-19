@@ -318,14 +318,14 @@ export function WarehouseMap() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm lg:col-span-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-5 py-3">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(340px,1fr)]">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">
+            <h2 className="text-sm font-semibold text-[#0f3d3e]">
               {WAREHOUSE_NAME}
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               Live Google Maps JavaScript API marker
             </p>
           </div>
@@ -354,7 +354,7 @@ export function WarehouseMap() {
           <div ref={mapContainerRef} className="h-full w-full" />
 
           {mapState === "loading" && (
-            <div className="absolute inset-0 flex animate-pulse flex-col items-center justify-center bg-gray-100 text-sm text-gray-500">
+            <div className="absolute inset-0 flex animate-pulse flex-col items-center justify-center bg-gray-100 text-sm text-slate-500">
               <span className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
               <span className="mt-2">Loading Google Maps...</span>
             </div>
@@ -369,17 +369,17 @@ export function WarehouseMap() {
       </div>
 
       <div className="space-y-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Location Summary
           </h3>
-          <p className="mt-2 text-lg font-semibold text-gray-900">
+          <p className="mt-2 text-lg font-semibold text-[#0f3d3e]">
             {WAREHOUSE_NAME}
           </p>
 
           <div className="mt-4 space-y-3 text-sm">
             <div>
-              <span className="block text-xs font-medium text-gray-500">
+              <span className="block text-xs font-medium text-slate-500">
                 Reverse-Geocoded Address
               </span>
               {addressState.status === "loading" ? (
@@ -390,7 +390,7 @@ export function WarehouseMap() {
             </div>
 
             <div>
-              <span className="block text-xs font-medium text-gray-500">
+              <span className="block text-xs font-medium text-slate-500">
                 Coordinates
               </span>
               <p className="mt-0.5 font-mono text-xs text-gray-700">
@@ -400,14 +400,14 @@ export function WarehouseMap() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Tracked Inventory Snapshot
           </h3>
-          <p className="mt-2 text-3xl font-bold text-blue-600">
+          <p className="mt-2 text-3xl font-bold text-[#0f3d3e]">
             {totalItems === null ? "-" : totalItems}
           </p>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             Active catalog products managed at this location via FastAPI{" "}
             <span className="font-mono">/items</span>.
           </p>

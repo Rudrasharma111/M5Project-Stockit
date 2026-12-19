@@ -538,49 +538,15 @@ export function RestockBoard() {
             />
           </div>
 
-          <div className="md:col-span-3">
-            <label
-              htmlFor="restock-supplier"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Supplier (Optional)
-            </label>
-            <input
-              id="restock-supplier"
-              type="text"
-              maxLength={120}
-              placeholder="e.g. Acme Supply"
-              value={supplierName}
-              onChange={(e) => setSupplierName(e.target.value)}
-              disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
-            />
-          </div>
+          
 
-          <div className="md:col-span-9">
-            <label
-              htmlFor="restock-note"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Note (Optional)
-            </label>
-            <input
-              id="restock-note"
-              type="text"
-              maxLength={255}
-              placeholder="e.g. Low stock alert"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
-            />
-          </div>
+          
 
           <div className="flex items-end justify-end md:col-span-3">
             <button
               type="submit"
               disabled={isSubmitting || !activeItemId || !canMove}
-              className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-[#0f3d3e] hover:bg-[#0a2e2f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Creating..." : "Create Restock Order"}
             </button>
