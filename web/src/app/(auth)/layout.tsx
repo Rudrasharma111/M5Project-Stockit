@@ -21,7 +21,7 @@ export default function AuthLayout({
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#003B4A" />
+            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#0F3D3E" />
             <path d="M18 4L30 10.5L18 17L6 10.5L18 4Z" fill="#D99B52" />
             <path d="M18 17L30 10.5V23.5L18 30V17Z" fill="#B37733" />
             <path d="M13 7.3L24 13.7L21.6 15L10.6 8.6L13 7.3Z" fill="#FBBF24" />

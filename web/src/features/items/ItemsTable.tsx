@@ -366,10 +366,10 @@ export function ItemsTable() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0F3D3E]">
             Product Inventory
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             {hasActiveFilters ? "Matching products" : "Total products"}: {total}
           </p>
         </div>
@@ -378,7 +378,7 @@ export function ItemsTable() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-[#0F3D3E] px-4 py-2 text-sm font-medium text-white hover:bg-[#0A2E2F]"
           >
             + Add New Product
           </button>
@@ -394,9 +394,9 @@ export function ItemsTable() {
       {canEdit && showForm && (
         <form
           onSubmit={handleFormSubmit}
-          className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
         >
-          <h2 className="text-base font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-slate-900">
             {editingItem
               ? `Edit Product #${editingItem.id}`
               : "Add New Product"}
@@ -404,7 +404,7 @@ export function ItemsTable() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Product Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -414,12 +414,12 @@ export function ItemsTable() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Wireless Mouse"
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F3D3E] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Category <span className="text-red-500">*</span>
               </label>
               <select
@@ -432,7 +432,7 @@ export function ItemsTable() {
                     setCustomCategory("");
                   }
                 }}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F3D3E] focus:outline-none"
               >
                 <option value="">Select category</option>
                 {CATEGORY_OPTIONS.map((opt) => (
@@ -450,13 +450,13 @@ export function ItemsTable() {
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="Enter custom category"
-                  className="mt-2 w-full rounded-lg border border-blue-300 bg-blue-50/40 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-[#0F3D3E]/30 bg-[#0F3D3E]/5 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F3D3E] focus:outline-none"
                 />
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Brand <span className="text-red-500">*</span>
               </label>
               <select
@@ -469,7 +469,7 @@ export function ItemsTable() {
                     setCustomBrand("");
                   }
                 }}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F3D3E] focus:outline-none"
               >
                 <option value="">Select brand</option>
                 {BRAND_OPTIONS.map((opt) => (
@@ -487,7 +487,7 @@ export function ItemsTable() {
                   value={customBrand}
                   onChange={(e) => setCustomBrand(e.target.value)}
                   placeholder="Enter custom brand"
-                  className="mt-2 w-full rounded-lg border border-blue-300 bg-blue-50/40 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-[#0F3D3E]/30 bg-[#0F3D3E]/5 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F3D3E] focus:outline-none"
                 />
               )}
             </div>
@@ -495,7 +495,7 @@ export function ItemsTable() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Quantity ({editingItem ? "0" : "1"} {EN_DASH}{" "}
                 {MAX_QUANTITY.toLocaleString("en-IN")}){" "}
                 <span className="text-red-500">*</span>
@@ -514,12 +514,12 @@ export function ItemsTable() {
                 }}
                 className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                   isQtyReadOnly
-                    ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500"
-                    : "border-gray-300 bg-white text-gray-900 focus:border-blue-600"
+                    ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500"
+                    : "border-slate-300 bg-white text-slate-900 focus:border-[#0F3D3E]"
                 }`}
               />
               {isQtyReadOnly && (
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-slate-500">
                   Read-only for staff. Use Restock Board or Sell &amp; Ledger to
                   update stock.
                 </p>
@@ -527,12 +527,12 @@ export function ItemsTable() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Price per Piece ({RUPEE}){" "}
                 <span className="text-red-500">*</span>
               </label>
               <div className="relative mt-1">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-gray-500">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-slate-500">
                   {RUPEE}
                 </span>
                 <input
@@ -544,16 +544,16 @@ export function ItemsTable() {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder="120.00"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-7 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-7 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F3D3E] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-700">
                 Total Price (Auto)
               </label>
-              <div className="mt-1 flex h-[38px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-900">
+              <div className="mt-1 flex h-[38px] items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900">
                 {formatINR(previewTotal)}
               </div>
             </div>
@@ -563,14 +563,14 @@ export function ItemsTable() {
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-[#0F3D3E] px-4 py-2 text-sm font-medium text-white hover:bg-[#0A2E2F] disabled:opacity-50"
             >
               {isSaving
                 ? "Saving..."
@@ -582,7 +582,7 @@ export function ItemsTable() {
         </form>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <input
           type="search"
           value={searchInput}
@@ -591,7 +591,7 @@ export function ItemsTable() {
             if (page !== 1) goToPage(1);
           }}
           placeholder="Search product, category or brand..."
-          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none"
+          className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F3D3E] focus:outline-none"
         />
 
         <select
@@ -601,7 +601,7 @@ export function ItemsTable() {
             setCategoryFilter(e.target.value);
             if (page !== 1) goToPage(1);
           }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F3D3E] focus:outline-none"
         >
           <option value="">All Categories</option>
           {CATEGORY_OPTIONS.map((opt) => (
@@ -618,7 +618,7 @@ export function ItemsTable() {
             setSort(e.target.value as ItemSort);
             if (page !== 1) goToPage(1);
           }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F3D3E] focus:outline-none"
         >
           {SORT_LABELS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -631,28 +631,28 @@ export function ItemsTable() {
           <button
             type="button"
             onClick={clearFilters}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
             Clear
           </button>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-gray-500">
+          <div className="p-8 text-center text-sm text-slate-500">
             Loading inventory...
           </div>
         ) : items.length === 0 ? (
-          <div className="p-8 text-center text-sm text-gray-500">
+          <div className="p-8 text-center text-sm text-slate-500">
             {hasActiveFilters
               ? "No products match your search or filter."
               : "No products found."}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-              <thead className="bg-gray-50 text-xs font-medium uppercase text-gray-500">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">ID</th>
                   <th className="px-4 py-3">Product</th>
@@ -666,16 +666,16 @@ export function ItemsTable() {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-slate-200">
                 {items.map((item) => {
                   const isLowStock = item.quantity <= 5;
                   const rowTotal = item.quantity * item.price;
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-mono text-xs text-gray-500">
+                    <tr key={item.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">
                         #{item.id}
                       </td>
-                      <td className="px-4 py-3 font-medium text-gray-900">
+                      <td className="px-4 py-3 font-medium text-slate-900">
                         {item.name}
                       </td>
                       <td className="px-4 py-3">
@@ -683,7 +683,7 @@ export function ItemsTable() {
                           {item.category}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-gray-700">{item.brand}</td>
+                      <td className="px-4 py-3 text-slate-700">{item.brand}</td>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -695,11 +695,11 @@ export function ItemsTable() {
                           {item.quantity} {isLowStock ? "(Low)" : ""}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-gray-700">
+                      <td className="px-4 py-3 text-slate-700">
                         {formatINR(item.price)}{" "}
-                        <span className="text-xs text-gray-400">/ pc</span>
+                        <span className="text-xs text-slate-400">/ pc</span>
                       </td>
-                      <td className="px-4 py-3 font-medium text-gray-900">
+                      <td className="px-4 py-3 font-medium text-slate-900">
                         {formatINR(rowTotal)}
                       </td>
                       {(canEdit || canDelete) && (
@@ -708,7 +708,7 @@ export function ItemsTable() {
                             <button
                               type="button"
                               onClick={() => openEditForm(item)}
-                              className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                              className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                             >
                               Edit
                             </button>
@@ -732,7 +732,7 @@ export function ItemsTable() {
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-600">
+        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
           <span>
             Page {page} of {totalPages}
           </span>
@@ -741,7 +741,7 @@ export function ItemsTable() {
               type="button"
               disabled={page <= 1 || isLoading}
               onClick={() => goToPage(page - 1)}
-              className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               Previous
             </button>
@@ -749,7 +749,7 @@ export function ItemsTable() {
               type="button"
               disabled={page >= totalPages || isLoading}
               onClick={() => goToPage(page + 1)}
-              className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               Next
             </button>

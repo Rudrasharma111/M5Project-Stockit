@@ -8,7 +8,7 @@ export function ModulesAndSupport() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-xl">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#003B4A]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
                 Core Modules
               </span>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
@@ -23,8 +23,8 @@ export function ModulesAndSupport() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* Module 1: Inventory Items */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#003B4A]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#003B4A] text-white">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -50,8 +50,8 @@ export function ModulesAndSupport() {
             </div>
 
             {/* Module 2: Stock Ledger */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#003B4A]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#003B4A] text-white">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -77,8 +77,8 @@ export function ModulesAndSupport() {
             </div>
 
             {/* Module 3: Restock Kanban Board */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#003B4A]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#003B4A] text-white">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -102,8 +102,8 @@ export function ModulesAndSupport() {
             </div>
 
             {/* Module 4: Role-Based Security */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#003B4A]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#003B4A] text-white">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -135,7 +135,7 @@ export function ModulesAndSupport() {
       {/* Internal IT Helpdesk Banner */}
       <section id="support" className="bg-white pb-16 sm:pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-[#003B4A] p-8 text-white sm:p-12 lg:flex-row lg:items-center">
+          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-[#0F3D3E] p-8 text-white sm:p-12 lg:flex-row lg:items-center">
             <div
               className="pointer-events-none absolute -bottom-12 -right-10 h-56 w-56 rotate-12 rounded-3xl bg-white/[0.05]"
               aria-hidden="true"
@@ -156,7 +156,7 @@ export function ModulesAndSupport() {
             <div className="relative z-10 flex shrink-0 flex-wrap gap-3">
               <Link
                 href="/login"
-                className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#003B4A] transition-colors hover:bg-[#F1F4F6]"
+                className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0F3D3E] transition-colors hover:bg-[#F1F4F6]"
               >
                 Open Staff Login
               </Link>
@@ -186,7 +186,7 @@ export function HomeFooter() {
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#003B4A" />
+            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#0F3D3E" />
             <path d="M18 4L30 10.5L18 17L6 10.5L18 4Z" fill="#D99B52" />
             <path d="M18 17L30 10.5V23.5L18 30V17Z" fill="#B37733" />
             <path d="M13 7.3L24 13.7L21.6 15L10.6 8.6L13 7.3Z" fill="#FBBF24" />
@@ -200,19 +200,19 @@ export function HomeFooter() {
         </div>
 
         <div className="flex items-center gap-6 text-xs font-medium text-[#64748B]">
-          <a href="#features" className="transition-colors hover:text-[#003B4A]">
+          <a href="#features" className="transition-colors hover:text-[#0F3D3E]">
             Features
           </a>
           <a
             href="#access-flow"
-            className="transition-colors hover:text-[#003B4A]"
+            className="transition-colors hover:text-[#0F3D3E]"
           >
             Access Flow
           </a>
-          <a href="#modules" className="transition-colors hover:text-[#003B4A]">
+          <a href="#modules" className="transition-colors hover:text-[#0F3D3E]">
             Modules
           </a>
-          <Link href="/login" className="transition-colors hover:text-[#003B4A]">
+          <Link href="/login" className="transition-colors hover:text-[#0F3D3E]">
             Log in
           </Link>
         </div>

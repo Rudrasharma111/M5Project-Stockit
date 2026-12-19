@@ -6,7 +6,7 @@ export function AccessFlowSection() {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#003B4A]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
             Controlled Onboarding
           </span>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
@@ -23,7 +23,7 @@ export function AccessFlowSection() {
           {/* Step 1 */}
           <div className="flex flex-col rounded-2xl border border-[#D99B52]/40 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5">
             <div className="mb-5 flex items-center justify-between">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#003B4A]/15 bg-[#E6F0F3] text-[#003B4A]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -103,7 +103,7 @@ export function AccessFlowSection() {
           {/* Step 3 */}
           <div className="flex flex-col rounded-2xl border border-[#D99B52]/40 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5">
             <div className="mb-5 flex items-center justify-between">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#003B4A]/15 bg-[#E6F0F3] text-[#003B4A]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
                 <svg
                   className="h-5 w-5"
                   fill="none"

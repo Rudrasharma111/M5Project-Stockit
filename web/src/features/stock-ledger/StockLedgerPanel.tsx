@@ -13,30 +13,7 @@ import { StockLedgerEntry } from "@/types/stock-ledger.types";
 const RUPEE = "\u20B9";
 const EN_DASH = "\u2013";
 
-const SELL_REASONS = [
-  {
-    value: "Sale",
-    label: "Sale",
-    placeholder: "e.g. Customer name or invoice #",
-  },
-  {
-    value: "Damaged",
-    label: "Damaged",
-    placeholder: "e.g. Broken during handling",
-  },
-  {
-    value: "Lost",
-    label: "Lost",
-    placeholder: "e.g. Missing during count",
-  },
-  {
-    value: "Supplier Return",
-    label: "Supplier Return",
-    placeholder: "e.g. Returned defective batch",
-  },
-] as const;
-
-type SellReason = (typeof SELL_REASONS)[number]["value"];
+type SellReason = "Sale" | "Damaged" | "Lost" | "Supplier Return";
 type LedgerTypeFilter = "" | "OUT" | "IN";
 type LedgerSort =
   | "newest"
@@ -51,15 +28,6 @@ function formatINR(amount: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-}
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
 
 export function StockLedgerPanel() {
@@ -187,9 +155,6 @@ export function StockLedgerPanel() {
   const selectedItem =
     filteredSellItems.find((item) => String(item.id) === activeItemId) ?? null;
 
-  const activeReasonConfig =
-    SELL_REASONS.find((opt) => opt.value === reason) ?? SELL_REASONS[0];
-
   const previewQty = Math.max(0, Number(quantity) || 0);
   const previewTotal = selectedItem ? selectedItem.price * previewQty : 0;
 
@@ -315,13 +280,13 @@ export function StockLedgerPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               Sell / Deduct Product (OUT)
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-slate-500">
               Record outgoing stock only. To add incoming stock, receive an
               order on the Restock Board.
             </p>
@@ -338,7 +303,7 @@ export function StockLedgerPanel() {
           <div className="md:col-span-4">
             <label
               htmlFor="sell-search"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Find Product
             </label>
@@ -349,14 +314,14 @@ export function StockLedgerPanel() {
               onChange={(e) => setSellSearch(e.target.value)}
               placeholder="Search name, category, brand..."
               disabled={isSubmitting || items.length === 0}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
 
           <div className="md:col-span-4">
             <label
               htmlFor="ledger-item"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Product
             </label>
@@ -365,7 +330,7 @@ export function StockLedgerPanel() {
               value={activeItemId}
               onChange={(e) => setItemId(e.target.value)}
               disabled={filteredSellItems.length === 0 || isSubmitting}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             >
               {filteredSellItems.length === 0 ? (
                 <option value="">No matching products</option>
@@ -382,7 +347,7 @@ export function StockLedgerPanel() {
           <div className="md:col-span-2">
             <label
               htmlFor="ledger-qty"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Quantity
             </label>
@@ -402,15 +367,15 @@ export function StockLedgerPanel() {
               disabled={
                 isSubmitting || !selectedItem || selectedItem.quantity === 0
               }
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-slate-100"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-slate-700">
               Sale Value (Auto)
             </label>
-            <div className="mt-1 flex h-[38px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-900">
+            <div className="mt-1 flex h-[38px] items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900">
               {formatINR(previewTotal)}
             </div>
           </div>
@@ -437,9 +402,9 @@ export function StockLedgerPanel() {
         </form>
 
         {selectedItem && (
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="mt-3 text-xs text-slate-500">
             Selected:{" "}
-            <span className="font-medium text-gray-700">
+            <span className="font-medium text-slate-700">
               {selectedItem.name}
             </span>{" "}
             | Unit Price: {formatINR(selectedItem.price)} | Available:{" "}
@@ -447,7 +412,7 @@ export function StockLedgerPanel() {
               className={
                 selectedItem.quantity === 0
                   ? "font-semibold text-red-600"
-                  : "font-semibold text-gray-700"
+                  : "font-semibold text-slate-700"
               }
             >
               {selectedItem.quantity}
@@ -471,14 +436,14 @@ export function StockLedgerPanel() {
         )}
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="space-y-3 border-b border-gray-200 px-6 py-4">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="space-y-3 border-b border-slate-200 px-6 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Ledger History
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-slate-500">
                 {hasLedgerFilters
                   ? `Showing ${visibleEntries.length} of ${entries.length} entries`
                   : `All IN (Restock) and OUT (Sell) entries: ${entries.length}`}
@@ -489,7 +454,7 @@ export function StockLedgerPanel() {
               type="button"
               onClick={() => void refreshLedger(filterItemId)}
               disabled={isLoading}
-              className="self-start rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 sm:self-auto"
+              className="self-start rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 sm:self-auto"
             >
               Refresh
             </button>
@@ -501,7 +466,7 @@ export function StockLedgerPanel() {
               value={ledgerSearch}
               onChange={(e) => setLedgerSearch(e.target.value)}
               placeholder="Search item or #ID..."
-              className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+              className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
             />
 
             <select
@@ -510,7 +475,7 @@ export function StockLedgerPanel() {
               onChange={(e) =>
                 setLedgerTypeFilter(e.target.value as LedgerTypeFilter)
               }
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
             >
               <option value="">All Types (IN &amp; OUT)</option>
               <option value="OUT">OUT (Sold / Deducted)</option>
@@ -521,7 +486,7 @@ export function StockLedgerPanel() {
               aria-label="Filter ledger by item"
               value={filterItemId}
               onChange={(e) => handleItemFilterChange(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
             >
               <option value="">All Products</option>
               {items.map((item) => (
@@ -535,7 +500,7 @@ export function StockLedgerPanel() {
               aria-label="Sort ledger entries"
               value={ledgerSort}
               onChange={(e) => setLedgerSort(e.target.value as LedgerSort)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
             >
               <option value="newest">ID: Newest first</option>
               <option value="oldest">ID: Oldest first</option>
@@ -549,7 +514,7 @@ export function StockLedgerPanel() {
               <button
                 type="button"
                 onClick={clearLedgerFilters}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
               >
                 Clear
               </button>
@@ -564,8 +529,8 @@ export function StockLedgerPanel() {
         )}
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-            <thead className="bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-6 py-3">ID</th>
                 <th className="px-6 py-3">Product</th>
@@ -575,12 +540,12 @@ export function StockLedgerPanel() {
                 <th className="px-6 py-3">User ID</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {isLoading ? (
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-6 py-8 text-center text-sm text-gray-500"
+                    className="px-6 py-8 text-center text-sm text-slate-500"
                   >
                     Loading ledger entries...
                   </td>
@@ -589,7 +554,7 @@ export function StockLedgerPanel() {
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-6 py-8 text-center text-sm text-gray-500"
+                    className="px-6 py-8 text-center text-sm text-slate-500"
                   >
                     {hasLedgerFilters
                       ? "No ledger entries match your search or filter."
@@ -598,13 +563,13 @@ export function StockLedgerPanel() {
                 </tr>
               ) : (
                 visibleEntries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-gray-50">
-                    <td className="whitespace-nowrap px-6 py-3 font-medium text-gray-900">
+                  <tr key={entry.id} className="hover:bg-slate-50">
+                    <td className="whitespace-nowrap px-6 py-3 font-medium text-slate-900">
                       #{entry.id}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 text-gray-900">
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-900">
                       {entry.itemName}
-                      <span className="ml-1 text-xs text-gray-400">
+                      <span className="ml-1 text-xs text-slate-400">
                         (ID {entry.itemId})
                       </span>
                     </td>
@@ -619,12 +584,12 @@ export function StockLedgerPanel() {
                         {entry.type}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 font-semibold text-gray-900">
+                    <td className="whitespace-nowrap px-6 py-3 font-semibold text-slate-900">
                       {entry.type === "IN"
                         ? `+${entry.quantity}`
                         : `-${entry.quantity}`}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 text-gray-600">
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-600">
                       #{entry.performedBy}
                     </td>
                   </tr>

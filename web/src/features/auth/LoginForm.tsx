@@ -83,7 +83,7 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your mail"
-            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
+            className="w-full rounded-xl border border-transparent bg-[#F1F4F6] px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#0F3D3E]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D3E]/15"
           />
         </div>
 
@@ -104,7 +104,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-transparent bg-[#F1F4F6] py-3 pl-4 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#003B4A]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#003B4A]/15"
+              className="w-full rounded-xl border border-transparent bg-[#F1F4F6] py-3 pl-4 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B]/75 transition-all focus:border-[#0F3D3E]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D3E]/15"
             />
             <button
               type="button"
@@ -159,9 +159,9 @@ export function LoginForm() {
               className="peer sr-only"
             />
             <span
-              className={`flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#003B4A]/30 ${
+              className={`flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#0F3D3E]/30 ${
                 rememberMe
-                  ? "border-[#003B4A] bg-[#003B4A] text-white"
+                  ? "border-[#0F3D3E] bg-[#0F3D3E] text-white"
                   : "border-slate-300 bg-[#F1F4F6]"
               }`}
             >
@@ -191,7 +191,7 @@ export function LoginForm() {
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-[#003B4A]/20 bg-[#E6F0F3] px-3.5 py-2.5 text-xs font-medium text-[#002B36]"
+            className="rounded-xl border border-[#0F3D3E]/20 bg-[#E6F0F3] px-3.5 py-2.5 text-xs font-medium text-[#0A2E2F]"
           >
             {error}
           </p>
@@ -200,7 +200,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-xl bg-[#003B4A] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(0,59,74,0.38)] transition-all hover:bg-[#002B36] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
+          className="w-full rounded-xl bg-[#0F3D3E] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(15,61,62,0.38)] transition-all hover:bg-[#0A2E2F] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting ? "Signing in..." : "Log in"}
         </button>
@@ -225,7 +225,7 @@ export function LoginForm() {
         Don&apos;t have an account?
         <Link
           href="/signup" scroll={false}
-          className="ml-1 font-bold text-[#003B4A] transition-colors hover:text-[#002B36]"
+          className="ml-1 font-bold text-[#0F3D3E] transition-colors hover:text-[#0A2E2F]"
         >
           Sign Up
         </Link>

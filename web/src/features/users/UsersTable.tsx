@@ -112,7 +112,7 @@ export function UsersTable() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-[28px] font-extrabold tracking-tight text-[#0f3d3e]">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F3D3E]">
               Users &amp; Roles
             </h1>
             <span className="rounded-full border border-slate-200 bg-white px-3 py-0.5 text-xs font-medium text-slate-600 tabular-nums">
