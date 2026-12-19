@@ -5,14 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { LogoutIcon } from "@/components/ui/Icons";
 import { useAuth } from "@/features/auth/AuthContext";
-
-function formatRoleLabel(role: string | null): string {
-  if (!role) return "Member";
-  if (role === "admin") return "Administrator";
-  return role
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
+import { PendingApproval } from "@/features/auth/PendingApproval";
 
 const emptySubscribe = () => () => {};
 
@@ -48,7 +41,7 @@ export default function DashboardLayout({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm font-medium text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#f7f9f9] text-sm font-medium text-slate-500">
         Loading workspace...
       </div>
     );
@@ -58,53 +51,59 @@ export default function DashboardLayout({
     return null;
   }
 
+  if (role === "pending") {
+    return <PendingApproval />;
+  }
+
   const handleLogout = () => {
     logout();
     router.replace("/login");
   };
 
+  const roleSubtitle =
+    role === "admin"
+      ? "Administrator"
+      : role
+        ? role.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+        : "Member";
+
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
+    <div className="flex min-h-screen bg-[#f7f9f9] text-slate-900">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-6 backdrop-blur-sm">
+        <header className="sticky top-0 z-10 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200/70 bg-white px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="text-lg leading-none" aria-hidden="true">
+            <span className="text-2xl leading-none" aria-hidden="true">
               👋
             </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-bold text-[#0f3d3e] sm:text-base">
-                  Hello Rudra
-                </h2>
-                <span className="hidden text-xs text-slate-400 sm:inline">•</span>
-                <span className="hidden truncate text-xs font-medium text-slate-500 sm:inline">
-                  {formatRoleLabel(role)}
-                </span>
-              </div>
-              {dateLabel ? (
-                <p className="truncate text-[11px] text-slate-400">{dateLabel}</p>
-              ) : null}
+            <div className="min-w-0 leading-tight">
+              <h2 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
+                Hello Rudra
+              </h2>
+              <p className="truncate text-xs font-medium text-slate-500">
+                {roleSubtitle}
+              </p>
             </div>
+            {dateLabel ? <span className="sr-only">{dateLabel}</span> : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80">
-              {role ? role.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "User"}
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="rounded-md bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-800">
+              {role === "admin" ? "Admin" : role ?? "User"}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#0f3d3e]/40 hover:bg-slate-50 hover:text-[#0f3d3e]"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
             >
-              <LogoutIcon className="h-3.5 w-3.5" />
+              <LogoutIcon className="h-4 w-4 text-slate-600" />
               <span>Logout</span>
             </button>
           </div>
         </header>
 
-        <main className="animate-fade-up min-w-0 flex-1 px-6 py-6">
-          {children}
+        <main className="min-w-0 flex-1 px-8 py-7">
+          <div className="mx-auto max-w-[1380px]">{children}</div>
         </main>
       </div>
     </div>
