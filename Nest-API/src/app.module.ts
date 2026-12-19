@@ -13,12 +13,18 @@ import { StockLedgerModule } from './stock-ledger/stock-ledger.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        url: configService.get<string>('DATABASE_URL'),
-        autoLoadEntities: true,
-        synchronize: true,
-      }),
+      useFactory: (configService: ConfigService) => {
+        const isProd = configService.get<string>('NODE_ENV') === 'production';
+        const syncEnabled = !isProd && configService.get<string>('DB_SYNC') === 'true';
+
+        return {
+          type: 'postgres',
+          url: configService.get<string>('DATABASE_URL'),
+          autoLoadEntities: true,
+          synchronize: syncEnabled,
+          migrationsRun: false,
+        };
+      },
     }),
     AuthModule,
     StockLedgerModule,
