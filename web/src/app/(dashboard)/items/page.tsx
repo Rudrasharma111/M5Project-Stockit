@@ -7,7 +7,7 @@ export default function ItemsPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-sm text-gray-500">
+        <div className="p-8 text-center text-sm text-slate-500">
           Loading inventory...
         </div>
       }

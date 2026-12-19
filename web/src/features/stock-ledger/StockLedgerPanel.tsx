@@ -415,46 +415,9 @@ export function StockLedgerPanel() {
             </div>
           </div>
 
-          <div className="md:col-span-3">
-            <label
-              htmlFor="ledger-reason"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Reason
-            </label>
-            <select
-              id="ledger-reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value as SellReason)}
-              disabled={isSubmitting}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
-            >
-              {SELL_REASONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          
 
-          <div className="md:col-span-6">
-            <label
-              htmlFor="ledger-note"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Customer / Note (Optional)
-            </label>
-            <input
-              id="ledger-note"
-              type="text"
-              maxLength={230}
-              placeholder={activeReasonConfig.placeholder}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              disabled={isSubmitting}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
-            />
-          </div>
+          
 
           <div className="flex items-end justify-end md:col-span-3">
             <button
@@ -462,7 +425,7 @@ export function StockLedgerPanel() {
               disabled={
                 isSubmitting || !selectedItem || selectedItem.quantity === 0
               }
-              className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-[#0f3d3e] hover:bg-[#0a2e2f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting
                 ? "Recording..."

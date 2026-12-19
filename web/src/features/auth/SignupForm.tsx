@@ -69,7 +69,7 @@ export function SignupForm() {
         Create Account
       </h1>
       <p className="mt-1.5 text-sm text-[#64748B]">
-        Request access — an admin assigns your role after approval.
+        Request access â€” an admin assigns your role after approval.
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-3.5">
