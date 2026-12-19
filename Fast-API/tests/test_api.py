@@ -130,3 +130,10 @@ def test_roles(client, staff_headers, admin_headers):
     assert client.delete(f"/items/{item_id}", headers=staff_headers).status_code == 403
     assert client.get("/users", headers=staff_headers).status_code == 403
     assert client.delete(f"/items/{item_id}", headers=admin_headers).status_code == 204
+
+def test_pending_user_blocked(client):
+    client.post("/auth/signup", json=USER)
+    login = client.post("/auth/login", json={"email": USER["email"], "password": USER["password"]})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert client.get("/items", headers=headers).status_code == 403
+    assert client.post("/items", json=ITEM, headers=headers).status_code == 403

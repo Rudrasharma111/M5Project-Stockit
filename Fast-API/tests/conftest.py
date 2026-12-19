@@ -21,6 +21,9 @@ def login(client, email, password):
 @pytest.fixture()
 def staff_headers(client):
     client.post("/auth/signup", json={"name": "Staff", "email": "staff@example.com", "password": "password123"})
+    with SessionLocal() as db:
+        db.query(User).filter(User.email == "staff@example.com").update({"role": "staff"})
+        db.commit()
     return login(client, "staff@example.com", "password123")
 
 @pytest.fixture()

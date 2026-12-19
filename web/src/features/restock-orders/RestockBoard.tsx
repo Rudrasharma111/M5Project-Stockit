@@ -488,7 +488,7 @@ export function RestockBoard() {
               value={itemSearch}
               onChange={(e) => setItemSearch(e.target.value)}
               disabled={items.length === 0 || isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             />
           </div>
 
@@ -504,15 +504,14 @@ export function RestockBoard() {
               value={activeItemId}
               onChange={(e) => setItemId(e.target.value)}
               disabled={filteredFormItems.length === 0 || isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             >
               {filteredFormItems.length === 0 ? (
                 <option value="">No matching products</option>
               ) : (
                 filteredFormItems.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} (Qty: {item.quantity}
-                    {item.quantity <= 5 ? " - Low" : ""})
+                    {item.name}
                   </option>
                 ))
               )}
@@ -535,7 +534,7 @@ export function RestockBoard() {
               value={requestedQty}
               onChange={(e) => setRequestedQty(e.target.value)}
               disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             />
           </div>
 
@@ -554,7 +553,7 @@ export function RestockBoard() {
               value={supplierName}
               onChange={(e) => setSupplierName(e.target.value)}
               disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             />
           </div>
 
@@ -573,7 +572,7 @@ export function RestockBoard() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               disabled={isSubmitting || !canMove}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e] disabled:bg-gray-100"
             />
           </div>
 
@@ -606,8 +605,8 @@ export function RestockBoard() {
           type="search"
           value={boardSearch}
           onChange={(e) => setBoardSearch(e.target.value)}
-          placeholder="Search order #, product, supplier or note..."
-          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          placeholder="Search order # or product..."
+          className="min-w-[220px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         />
 
         <select
@@ -616,7 +615,7 @@ export function RestockBoard() {
           onChange={(e) =>
             setStageFilter(e.target.value as "" | RestockStatus)
           }
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         >
           <option value="">All Stages</option>
           {COLUMNS.map((column) => (
@@ -630,7 +629,7 @@ export function RestockBoard() {
           aria-label="Sort restock orders"
           value={orderSort}
           onChange={(e) => setOrderSort(e.target.value as OrderSort)}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#0f3d3e] focus:outline-none focus:ring-1 focus:ring-[#0f3d3e]"
         >
           <option value="newest">Updated: Newest first</option>
           <option value="oldest">Updated: Oldest first</option>
@@ -679,7 +678,7 @@ export function RestockBoard() {
 
             let ringClass = "border-gray-200 bg-gray-50/70";
             if (isHovered && isValidDropTarget) {
-              ringClass = "border-blue-500 bg-blue-50/60 ring-2 ring-blue-200";
+              ringClass = "border-[#0f3d3e] bg-blue-50/60 ring-2 ring-blue-200";
             } else if (isHovered && draggedOrder !== null) {
               ringClass = "border-red-300 bg-red-50/50";
             } else if (isValidDropTarget) {
@@ -753,17 +752,6 @@ export function RestockBoard() {
                           </div>
 
                           <div className="mt-2 space-y-1 text-xs text-gray-600">
-                            {order.supplierName && (
-                              <p>
-                                <span className="font-medium text-gray-700">
-                                  Supplier:
-                                </span>{" "}
-                                {order.supplierName}
-                              </p>
-                            )}
-                            {order.note && (
-                              <p className="text-gray-500">{order.note}</p>
-                            )}
                             <p className="text-[11px] text-gray-400">
                               Item ID {order.itemId} {MID_DOT}{" "}
                               {formatDateTime(order.updatedAt)}
@@ -800,7 +788,7 @@ export function RestockBoard() {
                                     className={`rounded px-2 py-1 text-[11px] font-medium text-white ${
                                       nextStatus === "RECEIVED"
                                         ? "bg-green-600 hover:bg-green-700"
-                                        : "bg-blue-600 hover:bg-blue-700"
+                                        : "bg-[#0f3d3e] hover:bg-[#0a2e2f]"
                                     }`}
                                   >
                                     {NEXT_LABELS[order.status]}
