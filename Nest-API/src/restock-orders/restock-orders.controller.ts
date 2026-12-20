@@ -21,6 +21,7 @@ import {
 } from './restock-order.dto';
 import { RestockStatus } from './restock-order.entity';
 import { ParseIdPipe } from '../common/parse-id.pipe';
+import { ParseIntPipe } from '@nestjs/common';
 import { RestockOrdersService } from './restock-orders.service';
 
 @Controller('restock-orders')
@@ -38,7 +39,7 @@ export class RestockOrdersController {
   findAll(
     @Query('status', new ParseEnumPipe(RestockStatus, { optional: true }))
     status?: RestockStatus,
-    @Query('limit', ParseIdPipe) limit?: number,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ) {
     return this.restockOrdersService.findAll(status, limit);
   }

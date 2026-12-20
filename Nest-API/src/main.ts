@@ -1,9 +1,10 @@
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   const corsOrigins = (
     process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000'
@@ -28,6 +29,7 @@ async function bootstrap() {
   );
 
   const port = Number(process.env.PORT) || 4000;
+  app.disable('x-powered-by');
   await app.listen(port);
   console.log(`NestJS Stockit API running on http://localhost:${port}`);
 }

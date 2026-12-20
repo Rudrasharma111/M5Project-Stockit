@@ -1,10 +1,10 @@
 import re
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator
+from typing import Annotated, Literal
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator
 
 
 class SignupRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+    name: CleanStr = Field(min_length=1, max_length=100)
     email: EmailStr
     password: str = Field(min_length=8, max_length=64)
 
@@ -44,8 +44,8 @@ class RoleUpdate(BaseModel):
 
 
 class ItemIn(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    category: str = Field(min_length=1, max_length=60)
+    name: CleanStr = Field(min_length=1, max_length=100)
+    category: CleanStr = Field(min_length=1, max_length=60)
     brand: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=10000)
 
@@ -101,3 +101,15 @@ def _reject_nul_or_blank(v: str | None, allow_none: bool = True) -> str | None:
     if not allow_none and not cleaned:
         raise ValueError("Field cannot be blank")
     return cleaned
+
+def _require_clean_text(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if "\x00" in value:
+        raise ValueError("Null byte is not allowed")
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("Field cannot be blank")
+    return cleaned
+
+CleanStr = Annotated[str, AfterValidator(_require_clean_text)]
