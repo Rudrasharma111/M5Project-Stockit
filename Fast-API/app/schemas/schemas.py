@@ -92,3 +92,12 @@ class ItemPage(BaseModel):
     limit: int
     total: int
     items: list[ItemOut]
+def _reject_nul_or_blank(v: str | None, allow_none: bool = True) -> str | None:
+    if v is None:
+        return None
+    if "\x00" in v:
+        raise ValueError("NUL byte is not allowed")
+    cleaned = v.strip()
+    if not allow_none and not cleaned:
+        raise ValueError("Field cannot be blank")
+    return cleaned

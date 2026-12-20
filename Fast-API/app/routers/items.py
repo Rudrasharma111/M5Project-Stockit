@@ -30,7 +30,6 @@ def add_ledger_row(
 ) -> None:
     if quantity <= 0:
         return
-    if "stock_ledger" not in inspect(db.get_bind()).get_table_names():
         return
     db.execute(
         text(
@@ -149,7 +148,6 @@ def update_item(
 @router.delete("/{item_id}", status_code=204, dependencies=[Depends(require_admin_or_manager)])
 def delete_item(item_id: int, db: Session = Depends(get_db)):
     item = get_item_or_404(item_id, db, lock=True)
-    existing = set(inspect(db.get_bind()).get_table_names())
 
     if "restock_orders" in existing:
         has_restock = db.execute(
