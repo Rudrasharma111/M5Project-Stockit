@@ -7,9 +7,7 @@ export type ItemSort =
   | "name_asc"
   | "name_desc"
   | "qty_asc"
-  | "qty_desc"
-  | "price_asc"
-  | "price_desc";
+  | "qty_desc";
 
 export interface ItemListParams {
   search?: string;
@@ -37,7 +35,7 @@ export function createItemApi(payload: ItemPayload) {
   });
 }
 
-export function updateItemApi(id: number, payload: ItemPayload) {
+export function updateItemApi(id: number, payload: Omit<ItemPayload, "quantity"> & { quantity?: number }) {
   return apiClient<Item>(`/items/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),

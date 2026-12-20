@@ -1,4 +1,5 @@
 "use client";
+import { trackEvent } from "@/lib/analytics";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -72,6 +73,7 @@ export function AuthSwitchForm() {
         await signup({ name: trimmedName, email: trimmedEmail, password });
       } else {
         await login({ email: trimmedEmail, password }, rememberMe);
+        trackEvent("login", { method: "password" });
       }
       router.push("/items");
     } catch (err) {
@@ -93,6 +95,7 @@ export function AuthSwitchForm() {
 
     try {
       await googleLogin(idToken, isSignup ? true : rememberMe);
+      trackEvent("login", { method: "google" });
       router.push("/items");
     } catch (err) {
       setError(

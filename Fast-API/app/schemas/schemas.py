@@ -48,7 +48,6 @@ class ItemIn(BaseModel):
     category: str = Field(min_length=1, max_length=60)
     brand: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=10000)
-    price: float = Field(ge=0.01, le=99999999.99)
 
     @field_validator("name")
     @classmethod
@@ -75,7 +74,7 @@ class ItemIn(BaseModel):
 
 
 class ItemUpdate(ItemIn):
-    quantity: int = Field(ge=0, le=10000)
+    quantity: int | None = Field(default=None, ge=0, le=10000)
 
 
 class ItemOut(BaseModel):
@@ -85,7 +84,6 @@ class ItemOut(BaseModel):
     category: str
     brand: str
     quantity: int
-    price: float
     created_by: int
 
 

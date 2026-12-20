@@ -10,7 +10,7 @@ export function AccessFlowSection() {
             Controlled Onboarding
           </span>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-            How Staff Access Works
+            How to Get Started
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
             Security is built in. Staff never assign their own permissions—every
@@ -50,7 +50,7 @@ export function AccessFlowSection() {
               </span>
             </div>
             <h3 className="text-lg font-bold text-[#0F172A]">
-              Sign Up or Continue with Google
+              Request Your Account
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
               Create an account with your work email or Google OAuth. Users
@@ -129,11 +129,10 @@ export function AccessFlowSection() {
               </span>
             </div>
             <h3 className="text-lg font-bold text-[#0F172A]">
-              Enter Stockit Dashboard
+              Start Your Shift
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-              Once approved, sign in to access Inventory Items, the Stock
-              Ledger, and the Restock Board based on your assigned role.
+              Once approved, sign in to access Product Inventory, the Sell & Ledger, and the Restock Board based on your assigned role.
             </p>
           </div>
         </div>

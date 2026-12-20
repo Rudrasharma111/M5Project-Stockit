@@ -5,7 +5,6 @@ import {
   Get,
   Param,
   ParseEnumPipe,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -21,6 +20,7 @@ import {
   UpdateRestockStatusDto,
 } from './restock-order.dto';
 import { RestockStatus } from './restock-order.entity';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { RestockOrdersService } from './restock-orders.service';
 
 @Controller('restock-orders')
@@ -38,20 +38,20 @@ export class RestockOrdersController {
   findAll(
     @Query('status', new ParseEnumPipe(RestockStatus, { optional: true }))
     status?: RestockStatus,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
+    @Query('limit', ParseIdPipe) limit?: number,
   ) {
     return this.restockOrdersService.findAll(status, limit);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param('id', ParseIdPipe) id: number) {
     return this.restockOrdersService.findOne(id);
   }
 
   @Patch(':id/status')
   @Roles('admin', 'inventory_manager')
   updateStatus(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateRestockStatusDto,
     @Req() req: { user: AuthUser },
   ) {
@@ -60,7 +60,7 @@ export class RestockOrdersController {
 
   @Delete(':id')
   @Roles('admin', 'inventory_manager')
-  remove(@Param('id', ParseIntPipe) id: number) {
+  remove(@Param('id', ParseIdPipe) id: number) {
     return this.restockOrdersService.remove(id);
   }
 }

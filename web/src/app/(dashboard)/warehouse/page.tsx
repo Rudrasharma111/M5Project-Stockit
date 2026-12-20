@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { WarehouseMap } from "@/features/warehouse/WarehouseMap";
 
@@ -10,8 +9,7 @@ export default function WarehousePage() {
           Inventory Location
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Live warehouse location powered by Google Maps JavaScript API and
-          Geocoding.
+          Live warehouse location powered by Google Maps JavaScript API.
         </p>
       </div>
 

@@ -15,8 +15,8 @@ export function handleUnauthorized(): void {
 
   localStorage.removeItem("token");
   sessionStorage.removeItem("token");
-  localStorage.removeItem("user");
-  sessionStorage.removeItem("user");
+  localStorage.removeItem("role");
+  sessionStorage.removeItem("role");
 
   const path = window.location.pathname;
   if (path !== "/login" && path !== "/signup") {
@@ -50,6 +50,12 @@ export async function apiClient<T>(
       const errorData = await response.json();
       if (typeof errorData.detail === "string") {
         message = errorData.detail;
+      } else if (Array.isArray(errorData.detail)) {
+        const joined = errorData.detail
+          .map((e: { msg?: string }) => e.msg || "")
+          .filter(Boolean)
+          .join(", ");
+        if (joined) message = joined;
       }
     } catch {}
 

@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { StockLedgerPanel } from "@/features/stock-ledger/StockLedgerPanel";
 
