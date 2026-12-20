@@ -149,24 +149,22 @@ def update_item(
 def delete_item(item_id: int, db: Session = Depends(get_db)):
     item = get_item_or_404(item_id, db, lock=True)
 
-    if "restock_orders" in existing:
-        has_restock = db.execute(
-            text("SELECT 1 FROM restock_orders WHERE item_id = :id LIMIT 1"),
-            {"id": item_id},
-        ).first()
-        if has_restock:
-            raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
+    has_restock = db.execute(
+        text("SELECT 1 FROM restock_orders WHERE item_id = :id LIMIT 1"),
+        {"id": item_id},
+    ).first()
+    if has_restock:
+        raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
 
-    if "stock_ledger" in existing:
-        rows = db.execute(
-            text("SELECT type, note FROM stock_ledger WHERE item_id = :id"),
-            {"id": item_id},
-        ).all()
-        only_initial = len(rows) == 1 and rows[0][0] == "IN" and rows[0][1] == "Initial stock"
-        if len(rows) > 0 and not only_initial:
-            raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
-        if only_initial:
-            db.execute(text("DELETE FROM stock_ledger WHERE item_id = :id"), {"id": item_id})
+    rows = db.execute(
+        text("SELECT type, note FROM stock_ledger WHERE item_id = :id"),
+        {"id": item_id},
+    ).all()
+    only_initial = len(rows) == 1 and rows[0][0] == "IN" and rows[0][1] == "Initial stock"
+    if len(rows) > 0 and not only_initial:
+        raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
+    if only_initial:
+        db.execute(text("DELETE FROM stock_ledger WHERE item_id = :id"), {"id": item_id})
 
     try:
         db.delete(item)
