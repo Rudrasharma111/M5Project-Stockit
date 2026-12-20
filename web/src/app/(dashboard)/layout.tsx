@@ -57,7 +57,7 @@ export default function DashboardLayout({
 
   const handleLogout = () => {
     logout();
-    router.replace("/login");
+    window.location.replace("/");
   };
 
   const roleSubtitle =

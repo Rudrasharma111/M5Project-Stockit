@@ -12,17 +12,16 @@ export function ModulesAndSupport() {
                 Core Modules
               </span>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-                Everything Your Team Needs
+                What You Use Daily
               </h2>
             </div>
             <p className="max-w-md text-sm text-[#64748B]">
-              Purpose-built modules for daily stock tracking, ledger auditing,
-              restock workflows, and accurate internal operations.
+              Everything you need for smooth daily warehouse and stock operations.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Module 1: Inventory Items */}
+            {/* Module 1: Product Inventory */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
@@ -41,15 +40,14 @@ export function ModulesAndSupport() {
                 </svg>
               </div>
               <h3 className="text-base font-bold text-[#0F172A]">
-                Inventory Items
+                Product Inventory
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                Monitor live SKU quantities, item records, and stock updates
-                managed through the central FastAPI inventory service.
+                Search items, check available stock, and update product details.
               </p>
             </div>
 
-            {/* Module 2: Stock Ledger */}
+            {/* Module 2: Sell & Ledger */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
@@ -68,15 +66,14 @@ export function ModulesAndSupport() {
                 </svg>
               </div>
               <h3 className="text-base font-bold text-[#0F172A]">
-                Stock Ledger
+                Sell & Ledger
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                Record IN and OUT stock movements with notes, item filtering, and
-                full history powered by the NestJS ledger API.
+                Deduct sold stock and view the full stock-in and stock-out history.
               </p>
             </div>
 
-            {/* Module 3: Restock Kanban Board */}
+            {/* Module 3: Restock Board */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
@@ -93,15 +90,14 @@ export function ModulesAndSupport() {
                 </svg>
               </div>
               <h3 className="text-base font-bold text-[#0F172A]">
-                Restock Kanban Board
+                Restock Board
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                Move restock orders step-by-step from Requested to Received with
-                enforced transitions and automatic stock sync.
+                Request new stock and track incoming deliveries stage by stage.
               </p>
             </div>
 
-            {/* Module 4: Role-Based Security */}
+            {/* Module 4: Role-Based Workspace */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
@@ -121,18 +117,17 @@ export function ModulesAndSupport() {
                 </svg>
               </div>
               <h3 className="text-base font-bold text-[#0F172A]">
-                Role-Based Security
+                Role-Based Workspace
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                Strict admin approval gates and shared JWT validation ensure
-                each team member only accesses tools allowed for their role.
+                Your dashboard automatically shows the exact tools assigned to your role.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Internal IT Helpdesk Banner */}
+      {/* Staff Support Banner */}
       <section id="support" className="bg-white pb-16 sm:pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-[#0F3D3E] p-8 text-white sm:p-12 lg:flex-row lg:items-center">
@@ -142,15 +137,13 @@ export function ModulesAndSupport() {
             />
             <div className="relative z-10 max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-widest text-white/65">
-                Internal IT Helpdesk
+                Staff Support
               </span>
               <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                Need help accessing your staff account?
+                Trouble signing in or waiting for approval?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-white/75 sm:text-base">
-                New team members should request access online. For password
-                resets or role updates, contact your Administrator or IT
-                Helpdesk with your registered email.
+                New staff can request access online. For password resets, approval status, or role changes, reach out to your Admin with your registered email.
               </p>
             </div>
             <div className="relative z-10 flex shrink-0 flex-wrap gap-3">

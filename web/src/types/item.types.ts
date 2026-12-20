@@ -4,7 +4,6 @@ export interface Item {
   category: string;
   brand: string;
   quantity: number;
-  price: number;
   created_by: number;
 }
 
@@ -13,7 +12,6 @@ export interface ItemPayload {
   category: string;
   brand: string;
   quantity: number;
-  price: number;
 }
 
 export interface ItemPage {

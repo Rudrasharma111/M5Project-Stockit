@@ -18,5 +18,4 @@ class Item(Base):
     category = Column(String(60), index=True, nullable=False)
     brand = Column(String(60), index=True, nullable=False)
     quantity = Column(Integer, nullable=False, default=0)
-    price = Column(Numeric(10, 2), nullable=False)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)

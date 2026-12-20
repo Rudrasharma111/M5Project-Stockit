@@ -17,8 +17,6 @@ export class Item {
   @Column({ type: 'int', default: 0 })
   quantity: number;
 
-  @Column({ type: 'numeric', precision: 10, scale: 2 })
-  price: string;
 
   @Column({ name: 'created_by', type: 'int' })
   createdBy: number;

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -110,8 +111,8 @@ export function Sidebar() {
       {/* Top Brand + Collapse Toggle */}
       <div className="relative flex h-16 items-center justify-between border-b border-slate-100 px-3.5">
         <Link href="/items" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#b45309] ring-1 ring-amber-200/80">
-            <BoxIcon className="h-5 w-5" />
+          <div className="flex shrink-0 items-center justify-center">
+            <Image src="/favicon.ico" alt="Stockit" width={28} height={28} unoptimized />
           </div>
           {expanded && (
             <div className="min-w-0">

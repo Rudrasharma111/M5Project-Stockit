@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { ItemsTable } from "@/features/items/ItemsTable";
 
-export const instant = false;
 
 export default function ItemsPage() {
   return (

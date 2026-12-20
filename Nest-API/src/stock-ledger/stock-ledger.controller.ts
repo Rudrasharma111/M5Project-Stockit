@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  ParseIntPipe,
   Post,
   Query,
   Req,
@@ -13,6 +12,7 @@ import { AuthUser } from '../auth/jwt.strategy';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateStockLedgerDto } from './create-stock-ledger.dto';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { StockLedgerService } from './stock-ledger.service';
 
 @Controller('stock-ledger')
@@ -31,8 +31,8 @@ export class StockLedgerController {
 
   @Get()
   findAll(
-    @Query('itemId', new ParseIntPipe({ optional: true })) itemId?: number,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
+    @Query('itemId', ParseIdPipe) itemId?: number,
+    @Query('limit', ParseIdPipe) limit?: number,
   ) {
     return this.stockLedgerService.findAll(itemId, limit);
   }
