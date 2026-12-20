@@ -1,297 +1,279 @@
-# Stockit — Full-Stack Inventory & Restock Management Platform
+# Stockit — Warehouse Inventory Management System
 
-![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?logo=nextdotjs)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.x-06B6D4?logo=tailwindcss&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.11+-009688?logo=fastapi&logoColor=white)
-![NestJS](https://img.shields.io/badge/NestJS-Node%2024.9+-E0234E?logo=nestjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
+Stockit is a **quantity-based warehouse / godown inventory system** built as a monorepo. It tracks stock coming in, going out and being restocked. There is no pricing, invoicing or billing logic.
 
-A production-hardened, role-based inventory and restock management web application built as a **monorepo**. Stockit integrates an existing **FastAPI** backend (authentication, user management, and item catalog) with a **NestJS** backend (transactional stock ledger and Kanban restock workflow) behind a **Next.js (App Router)** frontend using **TypeScript** and **Tailwind CSS**.
+- **`web/`** — Next.js (App Router), TypeScript, Tailwind CSS
+- **`Fast-API/`** — FastAPI, SQLAlchemy, Alembic: auth, users and roles, items
+- **`Nest-API/`** — NestJS, TypeORM: stock ledger and restock orders
+- **PostgreSQL** — one shared database used by both backends
 
 ---
 
-## Table of Contents
+## Contents
 
 1. [Application Overview](#application-overview)
 2. [Architecture Diagram](#architecture-diagram)
-3. [Tech Stack](#tech-stack)
-4. [Monorepo Structure](#monorepo-structure)
-5. [API Ownership & Endpoint Reference](#api-ownership--endpoint-reference)
-6. [Authentication & Real-Time RBAC Flow](#authentication--real-time-rbac-flow)
-7. [Database Schema, Relations & Concurrency](#database-schema-relations--concurrency)
-8. [Exploration Tasks Implemented](#exploration-tasks-implemented)
-9. [Security & Scale Hardening](#security--scale-hardening)
-10. [Environment Variables](#environment-variables)
-11. [Setup & Run Instructions](#setup--run-instructions)
-12. [Testing & Verification](#testing--verification)
-13. [Troubleshooting](#troubleshooting)
+3. [API Ownership](#api-ownership)
+4. [Authentication Flow](#authentication-flow)
+5. [Setup & Run Instructions](#setup--run-instructions)
+
+Also covered: [Database](#database), [Exploration Tasks](#exploration-tasks), [Environment Variables](#environment-variables), [Testing](#testing), [Troubleshooting](#troubleshooting).
 
 ---
 
 ## Application Overview
 
-Modern warehouse teams need strict separation between **catalog administration** (who can log in, what products exist) and **day-to-day stock operations** (recording sales without overselling, requesting restocks, and approving/receiving shipments).
+Stockit separates **catalog and identity** (who can log in, what items exist) from **day-to-day stock operations** (selling stock without overselling, requesting and receiving restocks).
 
-**Stockit** solves this with a multi-service architecture sharing a single PostgreSQL database and a single JWT authentication flow:
-- **Catalog & Identity (`Fast-API`)** manages users, role approvals, Google OAuth, and item master records.
-- **Transactional Operations (`Nest-API`)** enforces strict inventory integrity: direct manual `IN` additions are disabled; stock can only be deducted via locked `OUT` ledger entries and replenished when a restock order moves through the Kanban pipeline to `RECEIVED`.
-- **Unified Web App (`web`)** provides a role-adaptive dashboard, interactive drag-and-drop Restock Board, Stock Ledger panel, Warehouse Map, and Google Analytics tracking.
+- New users sign up as `pending`. An admin approves them by assigning a role.
+- Staff record sales (`OUT`) and request restocks. Managers and admins approve and receive restocks and adjust quantities.
+- Stock can only go **up** through a received restock order or an admin/manager manual adjustment. It goes **down** through a sale or a manual adjustment. Every change is written to the stock ledger.
+
+**Core invariant:** `items.quantity == SUM(stock_ledger IN) - SUM(stock_ledger OUT)`
 
 ---
 
 ## Architecture Diagram
 
-### System Overview
-
-```mermaid
-flowchart LR
-    User["User Browser"]
-    Web["Next.js Web App (:3000)\nApp Router • TypeScript • Tailwind CSS"]
-    FastAPI["FastAPI Service (:8000)\nAuth • Users • Items Catalog"]
-    NestJS["NestJS Service (:4000)\nStock Ledger • Restock Orders"]
-    PG[("PostgreSQL (:5432)\nShared Database")]
-    Ext["External Services\nGoogle OAuth • Google Maps • Google Analytics"]
-
-    User --> Web
-    Web -- "REST + Bearer JWT" --> FastAPI
-    Web -- "REST + Bearer JWT" --> NestJS
-    Web -. "OAuth / Maps / GA" .-> Ext
-    FastAPI -- "SQLAlchemy + Alembic" --> PG
-    NestJS -- "TypeORM + Pessimistic Locks" --> PG
-```
-
-### Cross-Service Authentication & Restock Flow
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant Web as Next.js (:3000)
-    participant FastAPI as FastAPI (:8000)
-    participant NestJS as NestJS (:4000)
-    participant DB as PostgreSQL
-
-    User->>Web: Login (Email/Password or Google)
-    Web->>FastAPI: POST /auth/login or /auth/google
-    FastAPI->>DB: Verify user & role
-    FastAPI-->>Web: Signed HS256 JWT (sub, role)
-
-    User->>Web: Drag Restock Order to RECEIVED
-    Web->>NestJS: PATCH /restock-orders/:id/status (Bearer JWT)
-    NestJS->>DB: Verify JWT & live user role (SELECT id, role FROM users)
-    NestJS->>DB: BEGIN TRANSACTION + SELECT ... FOR UPDATE (order & item)
-    NestJS->>DB: Increment items.quantity + Insert IN stock_ledger entry
-    NestJS->>DB: COMMIT
-    NestJS-->>Web: Updated Order + New Item Quantity + Ledger Entry
-```
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | Next.js (App Router), React, TypeScript, Tailwind CSS v4, HTML5 Drag-and-Drop |
-| **Backend 1 (Auth & Catalog)** | FastAPI, Python 3.11+, SQLAlchemy, Alembic, Pydantic, `bcrypt==4.2.0`, `slowapi==0.1.10`, Pytest |
-| **Backend 2 (Operations)** | NestJS, TypeScript, TypeORM, Passport JWT, `class-validator`, `dotenv`, Jest |
-| **Database** | PostgreSQL 15+ (shared across both services with strict FKs & `CHECK` constraints) |
-| **External APIs** | Google OAuth 2.0 (Identity Services), Google Maps JavaScript API, Google Analytics (`gtag`) |
-
----
-
-## Monorepo Structure
+### System overview
 
 ```text
-M5Project-Stockit/
-├── Fast-API/                           # FastAPI Service (Port 8000)
-│   ├── alembic/                        # Alembic DB migrations (run FIRST)
-│   ├── app/
-│   │   ├── core/
-│   │   │   ├── rate_limit.py           # slowapi Limiter configuration
-│   │   │   └── security.py             # JWT signing/verification, bcrypt, Google OAuth
-│   │   ├── database/                   # SQLAlchemy engine & SessionLocal
-│   │   ├── models/                     # User & Item ORM models
-│   │   ├── routers/                    # auth.py, items.py, users.py
-│   │   ├── schemas/                    # Pydantic request/response schemas
-│   │   └── main.py                     # App entrypoint, CORS, 429 handler, admin seed
-│   ├── tests/                          # Pytest API & security test suite (8 tests)
-│   └── requirements.txt                # Pinned Python dependencies
-│
-├── Nest-API/                           # NestJS Service (Port 4000)
-│   ├── src/
-│   │   ├── auth/                       # JwtStrategy (live DB role check), RolesGuard
-│   │   ├── items/                      # Read/write TypeORM Item entity (shared table)
-│   │   ├── migrations/                 # TypeORM migrations (run SECOND; fail-fast)
-│   │   ├── restock-orders/             # Kanban workflow, DTOs, service, controller, specs
-│   │   ├── stock-ledger/               # OUT-only sales, DTOs, service, controller, specs
-│   │   ├── data-source.ts              # TypeORM CLI data source
-│   │   └── main.ts                     # CORS & global ValidationPipe
-│   └── package.json                    # Dependencies (Node >= 24.9)
-│
-├── web/                                # Next.js App Router Frontend (Port 3000)
-│   └── src/
-│       ├── app/
-│       │   ├── (auth)/                 # /login, /signup
-│       │   ├── (dashboard)/            # /dashboard, /items, /stock-ledger, /restock-orders, /users, /warehouse
-│       │   ├── error.tsx               # Global error boundary (#0F3D3E theme)
-│       │   └── not-found.tsx           # Custom 404 page (#0F3D3E theme)
-│       ├── components/                 # Sidebar, GoogleSignInButton, AnalyticsTracker, PendingApproval
-│       ├── features/                   # items/, stock-ledger/, restock-orders/, users/, warehouse/
-│       └── lib/                        # apiClient.ts (FastAPI), nestApiClient.ts (NestJS), analytics.ts
-│
-└── README.md
+                         +-----------------------+
+                         |     User Browser      |
+                         +-----------+-----------+
+                                     |
+                                     v
+              +--------------------------------------------+
+              |         FRONTEND   (web/  :3000)           |
+              |   Next.js App Router + TypeScript +        |
+              |   Tailwind CSS                             |
+              +----------+-----------------------+---------+
+                         |                       |
+          REST + Bearer JWT                      REST + Bearer JWT
+                         |                       |
+                         v                       v
+   +-------------------------------+   +--------------------------------+
+   |  FastAPI  (Fast-API/  :8000)  |   |  NestJS  (Nest-API/  :4000)    |
+   |                               |   |                                |
+   |  - Signup / Login / Google    |   |  - Stock Ledger (OUT sales)    |
+   |  - Users and Roles            |   |  - Restock Orders workflow     |
+   |  - Items CRUD                 |   |  - Receive stock (IN)          |
+   +---------------+---------------+   +----------------+---------------+
+                   |                                    |
+        SQLAlchemy + Alembic                 TypeORM + row locks
+                   |                                    |
+                   +------------------+-----------------+
+                                      |
+                                      v
+                       +-------------------------------+
+                       |  PostgreSQL  (:5435)          |
+                       |  database: inventory_db       |
+                       |                               |
+                       |  users          items         |
+                       |  stock_ledger   restock_orders|
+                       +-------------------------------+
+
+   Browser-side extras: Google Sign-In, Google Maps, Google Analytics
+```
+
+### Login and restock flow
+
+```text
+User          Next.js           FastAPI            NestJS           PostgreSQL
+ |  login        |                 |                 |                  |
+ |-------------->|  POST /auth/login or /auth/google |                  |
+ |               |---------------->|  verify user    |                  |
+ |               |                 |------------------------------------>|
+ |               |<----------------|  JWT (sub, role, exp)              |
+ |               |                 |                 |                  |
+ | drag order    |                 |                 |                  |
+ | to RECEIVED   |  PATCH /restock-orders/:id/status (Bearer JWT)       |
+ |-------------->|---------------------------------->|  read live role  |
+ |               |                 |                 |----------------->|
+ |               |                 |                 |  BEGIN           |
+ |               |                 |                 |  lock order+item |
+ |               |                 |                 |  quantity += qty |
+ |               |                 |                 |  insert IN row   |
+ |               |                 |                 |  COMMIT          |
+ |               |<----------------------------------|  order + new qty |
+ |<--------------|                 |                 |                  |
 ```
 
 ---
 
-## API Ownership & Endpoint Reference
+## API Ownership
 
-Both backends own strictly separated domains—there is zero endpoint duplication.
+| Area | Owner | Notes |
+| :--- | :--- | :--- |
+| Signup, login, Google login | FastAPI | The only place tokens are issued |
+| Users and roles | FastAPI | Admin only |
+| Items (catalog, quantity) | FastAPI | Also writes `Initial stock` and `Manual adjustment` rows to `stock_ledger` in the same transaction as the item change |
+| Sales (`OUT`) | NestJS | Row-locked transaction |
+| Restock orders, receiving stock (`IN`) | NestJS | Row-locked transaction |
+| Reading ledger and restock history | NestJS | |
 
-### 1. FastAPI (`http://localhost:8000`) — Auth, Users & Item Catalog
+**Table ownership:** Alembic (FastAPI) creates `users` and `items`. The NestJS migration creates `stock_ledger` and `restock_orders`. Both services read and write the tables they need, because they share one database.
 
-| Method | Endpoint | Access / Role | Description |
+### FastAPI endpoints (`http://localhost:8000`, Swagger UI at `/docs`)
+
+| Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/auth/signup` | Public *(10/min)* | Register a new user (defaults to `pending` role) |
-| `POST` | `/auth/login` | Public *(10/min)* | Email/password login; returns `access_token` & `role` |
-| `POST` | `/auth/google` | Public *(10/min)* | Google OAuth login (verifies audience & `email_verified`) |
-| `GET` | `/users` | `admin` | List all registered users and their roles |
-| `PATCH` | `/users/{id}/role` | `admin` | Promote/update a user's role (`pending`, `staff`, `inventory_manager`, `admin`) |
-| `GET` | `/items` | Authenticated (non-pending) | Paginated, searchable, sortable item catalog (`page`, `limit`, `search`, `sort`) |
-| `POST` | `/items` | `admin`, `inventory_manager` | Create a new catalog item |
-| `PUT` | `/items/{id}` | `admin`, `inventory_manager` | Update item details |
-| `DELETE` | `/items/{id}` | `admin`, `inventory_manager` | Delete an item (blocked if referenced in `stock_ledger` or `restock_orders`) |
-| `GET` | `/health` | Public | Service health check |
+| POST | `/auth/signup` | Public, 10/min | Register; role starts as `pending` |
+| POST | `/auth/login` | Public, 10/min | Returns `access_token` and `role` |
+| POST | `/auth/google` | Public, 10/min | Google ID-token login (audience and `email_verified` checked) |
+| GET | `/users` | admin | List users |
+| PATCH | `/users/{id}/role` | admin | Set role to `inventory_manager` or `staff` (admin role cannot be changed) |
+| GET | `/items` | any approved role | Paginated list: `page`, `limit` (max 100), `search`, `category`, `brand`, `sort` (`id_asc`, `id_desc`, `name_asc`, `name_desc`, `qty_asc`, `qty_desc`) |
+| GET | `/items/{id}` | any approved role | One item |
+| POST | `/items` | any approved role | Create item; logs `IN` / `Initial stock` |
+| PUT | `/items/{id}` | any approved role | Edit name, category, brand. Changing quantity needs admin or manager and logs `Manual adjustment`; staff get 403 |
+| DELETE | `/items/{id}` | admin, inventory_manager | 204 if the item only has its `Initial stock` row; 409 if it has sales, adjustments or restock orders |
+| GET | `/health` | Public | Health check |
 
-### 2. NestJS (`http://localhost:4000`) — Stock Ledger & Restock Workflow
+### NestJS endpoints (`http://localhost:4000`)
 
-| Method | Endpoint | Access / Role | Description |
+| Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/stock-ledger` | `admin`, `inventory_manager`, `staff` | Record an `OUT` stock movement (sale) inside a locked DB transaction. Direct `IN` is blocked. |
-| `GET` | `/stock-ledger` | Authenticated (non-pending) | List ledger entries (`?itemId=&limit=`; default `100`, max `500`) |
-| `POST` | `/restock-orders` | `admin`, `inventory_manager`, `staff` | Create a new restock request in `REQUESTED` status |
-| `GET` | `/restock-orders` | Authenticated (non-pending) | List restock orders (`?status=&limit=`; default `100`, max `500`) |
-| `GET` | `/restock-orders/:id` | Authenticated (non-pending) | Fetch a single restock order by ID |
-| `PATCH` | `/restock-orders/:id/status` | `admin`, `inventory_manager` | Transition order status (`REQUESTED → APPROVED → ORDERED → RECEIVED`). Moving to `RECEIVED` atomically increments `items.quantity` and logs an `IN` ledger entry. |
-| `DELETE` | `/restock-orders/:id` | `admin`, `inventory_manager` | Delete an unreceived restock order (`RECEIVED` orders cannot be deleted) |
+| POST | `/stock-ledger` | any approved role | Record an `OUT` movement (sale). `IN` is rejected with 400; oversell is rejected with 400 |
+| GET | `/stock-ledger` | any approved role | `?itemId=&limit=` (default 100, max 500) |
+| POST | `/restock-orders` | any approved role | Create a `REQUESTED` order |
+| GET | `/restock-orders` | any approved role | `?status=&limit=` (default 100, max 500) |
+| GET | `/restock-orders/:id` | any approved role | One order |
+| PATCH | `/restock-orders/:id/status` | admin, inventory_manager | Move status; `RECEIVED` adds stock and logs an `IN` row |
+| DELETE | `/restock-orders/:id` | admin, inventory_manager | Not allowed once `RECEIVED` |
+| GET | `/health` | Public | Health check |
+
+**Restock status flow:** `REQUESTED` ⇄ `APPROVED` ⇄ `ORDERED` → `RECEIVED`. `RECEIVED` is final. Skipping a step returns 400.
 
 ---
 
-## Authentication & Real-Time RBAC Flow
+## Authentication Flow
 
-1. **Single Login:** Users sign in once via `POST /auth/login` or `POST /auth/google` on **FastAPI**.
-2. **Shared Secret:** FastAPI signs an `HS256` JWT (`sub`, `role`) using `SECRET_KEY`. NestJS validates the exact same token using the shared `SECRET_KEY`.
-3. **Zero Stale-Token Trust:** On every protected request, **NestJS** (`JwtStrategy`) queries PostgreSQL (`SELECT id, role FROM users WHERE id = $1`) rather than blindly trusting the JWT payload:
-   - Deleted users immediately receive `401 Unauthorized`.
-   - `pending` users immediately receive `403 Forbidden`.
-   - Promoted users gain new permissions immediately without re-logging in.
-4. **Automatic Frontend Logout:** Both `web/src/lib/apiClient.ts` and `web/src/lib/nestApiClient.ts` intercept `401` responses, clear stored auth state, and redirect to `/login`.
+1. The user logs in once on **FastAPI** (`/auth/login` or `/auth/google`).
+2. FastAPI signs an **HS256 JWT** with claims `sub` (user id), `role` and `exp` (60 minutes).
+3. The frontend sends it as `Authorization: Bearer <token>` to **both** FastAPI and NestJS.
+4. NestJS verifies the token with the same `SECRET_KEY`.
+5. On every request **both services re-read the user's role from PostgreSQL**; the token's `role` claim is not trusted:
+   - deleted user: `401`
+   - `pending` user: `403`
+   - promoted or demoted users get their new permissions immediately
+6. The frontend clears the stored `token` and `role` and redirects to `/login` when either API returns `401`.
 
-### Role Permissions Matrix
+### Role permissions
 
-| Role | Dashboard & Items View | Record Sales (`OUT`) | Create Restock Request | Approve / Order / Receive Restock | Manage Items | Manage Users |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`pending`** | Blocked (`PendingApproval`) | No | No | No | No | No |
-| **`staff`** | Yes | Yes | Yes | No | No | No |
-| **`inventory_manager`** | Yes | Yes | Yes | Yes | Yes | No |
-| **`admin`** | Yes | Yes | Yes | Yes | Yes | Yes |
-
----
-
-## Database Schema, Relations & Concurrency
-
-Both services share one PostgreSQL database with clear table ownership:
-- **FastAPI (Alembic)** owns: `users`, `items`
-- **NestJS (TypeORM)** owns: `stock_ledger`, `restock_orders`
-
-### Integrity & Concurrency Safeguards
-- **Foreign Keys (`ON DELETE RESTRICT`):** `fk_stock_ledger_item` and `fk_restock_orders_item` prevent deleting any item that has historical movements or restock orders.
-- **Database `CHECK` Constraints:**
-  - `items.quantity >= 0` (database-level guarantee against negative stock)
-  - `stock_ledger.type IN ('IN', 'OUT')` and `quantity > 0`
-  - `restock_orders.requested_qty > 0 AND requested_qty <= 10000`
-  - `restock_orders.status IN ('REQUESTED', 'APPROVED', 'ORDERED', 'RECEIVED')`
-- **Indexes:** `idx_stock_ledger_item_id` and `idx_restock_orders_item_id` for fast filtered lookups.
-- **Pessimistic Row Locking:** Both `StockLedgerService.recordMovement` and `RestockOrdersService.updateStatus` run inside `dataSource.transaction` with `lock: { mode: 'pessimistic_write' }`, preventing race conditions during concurrent sales or parallel `RECEIVED` updates.
-- **Fail-Fast Migration Guard:** The NestJS migration (`InitStockitSchema`) checks for the `items` table before creating tables/FKs and throws a clear error if Alembic has not been run first.
+| Action | admin | inventory_manager | staff | pending |
+| :--- | :---: | :---: | :---: | :---: |
+| View items, ledger, restock board | Yes | Yes | Yes | No |
+| Create item, edit name/category/brand | Yes | Yes | Yes | No |
+| Change item quantity directly | Yes | Yes | No | No |
+| Delete item (only if untouched) | Yes | Yes | No | No |
+| Record sale (`OUT`) | Yes | Yes | Yes | No |
+| Create restock request | Yes | Yes | Yes | No |
+| Approve / order / receive / delete restock | Yes | Yes | No | No |
+| Manage users and roles | Yes | No | No | No |
 
 ---
 
-## Exploration Tasks Implemented
+## Database
 
-1. **Role-Based UI Behaviour:** Navigation (`Sidebar.tsx`), item actions (`ItemsTable.tsx`), Kanban permissions (`RestockBoard.tsx`), admin panel (`UsersPageClient.tsx`), and `PendingApproval.tsx` adapt dynamically to the user's role.
-2. **Public API Integration (Google Maps):** `/warehouse` (`WarehouseMap.tsx`) integrates the Google Maps JavaScript API with geocoding and graceful error/missing-key fallbacks.
-3. **Analytics Tracking (Google Analytics):** `AnalyticsTracker.tsx` loads `gtag` and automatically records Next.js App Router `page_view` events on navigation.
-4. **Tailwind UI Animations:** Smooth sidebar width transitions, loading `animate-pulse` / `animate-spin` states, and custom keyframe utilities in `globals.css`.
-5. **Drag-and-Drop Interaction:** `RestockBoard.tsx` implements an HTML5 Kanban drag-and-drop board with valid-transition enforcement, drop-target highlighting, role gating (`admin` / `inventory_manager`), and button fallbacks for touch/keyboard accessibility.
+| Table | Created by | Key points |
+| :--- | :--- | :--- |
+| `users` | Alembic | unique email, `role`, nullable `password_hash` (Google users) |
+| `items` | Alembic | `name`, `category`, `brand`, `quantity` (CHECK `>= 0`), `created_by` FK to `users` |
+| `stock_ledger` | NestJS migration | `item_id` FK `ON DELETE RESTRICT`, `type` CHECK `IN`/`OUT`, `quantity` CHECK `> 0`, `note`, `performed_by`, `created_at` |
+| `restock_orders` | NestJS migration | `item_id` FK `ON DELETE RESTRICT`, `status` CHECK, `requested_qty` CHECK `1..10000`, timestamps |
+
+Concurrency: sales and `RECEIVED` transitions run in a transaction with `pessimistic_write` row locks. FastAPI edit and delete also lock the item row.
+
+The NestJS migration **fails fast** with a clear message if the `items` table does not exist yet.
 
 ---
 
-## Security & Scale Hardening
+## Exploration Tasks
 
-- **Brute-Force Rate Limiting:** `slowapi==0.1.10` enforces `10/minute` per IP on `/auth/login`, `/auth/signup`, and `/auth/google`, returning a frontend-compatible `429` JSON body (`{"detail": "Too many attempts. Please wait a minute and try again."}`).
-- **Strict Input & Password Validation:** Pydantic enforces a 72-byte UTF-8 bcrypt limit; NestJS enforces global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })` with `@Max(10000)` and 32-bit integer bounds.
-- **Parameterized SQL Only:** All ORM and raw queries use bound parameters (`$1` / `:id`), eliminating SQL injection risks.
-- **Bounded List Queries:** NestJS `GET /stock-ledger` and `GET /restock-orders` clamp `limit` to `1..500` (default `100`).
-- **Explicit CORS:** Both backends restrict origins via environment variables (no wildcard `*` with credentials).
+1. **Role-based UI** — sidebar, item actions, restock board and the users page change per role; `pending` users see a waiting screen.
+2. **Public API (Google Maps)** — `/warehouse` shows the warehouse on a Google Map, with fallbacks for a missing key or coordinates, a script load error and key/billing failures.
+3. **Analytics (Google Analytics)** — page views and restock events through `gtag`; disabled automatically when `NEXT_PUBLIC_GA_ID` is empty.
+4. **Tailwind animations** — fade-up keyframes, animated sidebar width, pulse loading states.
+5. **Drag and drop** — the restock board supports HTML5 drag and drop between columns (valid moves only, admin/manager only), with buttons as a fallback.
 
 ---
 
 ## Environment Variables
 
-### 1. `Fast-API/.env`
+Copy each `.env.example` to `.env` (or `.env.local` for `web/`) and edit it.
+
+**`Fast-API/.env`**
+
 ```env
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/stockit
-SECRET_KEY=replace-with-a-strong-shared-secret
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-ADMIN_EMAIL=admin@stockit.local
-ADMIN_PASSWORD=ChangeMe123!
-GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+SECRET_KEY=<long random string>
+DATABASE_URL=postgresql://postgres:postgres@localhost:5435/inventory_db
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=<choose a strong password>
+CORS_ORIGINS=http://localhost:3000
+GOOGLE_CLIENT_ID=
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=inventory_db
 ```
 
-### 2. `Nest-API/.env`
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` create (or reset) the admin account every time FastAPI starts. The `POSTGRES_*` values are used by `docker-compose.yml`.
+
+**`Nest-API/.env`**
+
 ```env
 PORT=4000
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/stockit
-SECRET_KEY=replace-with-a-strong-shared-secret
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+CORS_ORIGINS=http://localhost:3000
+DATABASE_URL=postgresql://postgres:postgres@localhost:5435/inventory_db
+SECRET_KEY=<same value as Fast-API/.env>
 ```
-> **Note:** `DATABASE_URL` and `SECRET_KEY` **must match** `Fast-API/.env`.
 
-### 3. `web/.env.local`
+**`web/.env.local`**
+
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_FASTAPI_URL=http://localhost:8000
 NEXT_PUBLIC_NEST_API_URL=http://localhost:4000
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=your-google-maps-api-key
-NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+NEXT_PUBLIC_WAREHOUSE_NAME=Stockit Main Inventory
+NEXT_PUBLIC_WAREHOUSE_LAT=
+NEXT_PUBLIC_WAREHOUSE_LNG=
+NEXT_PUBLIC_GA_ID=
 ```
+
+`SECRET_KEY` and `DATABASE_URL` **must be identical** in both backends. Variables starting with `NEXT_PUBLIC_` are visible in the browser, so never put private secrets there; restrict the Maps key by HTTP referrer.
 
 ---
 
 ## Setup & Run Instructions
 
-### Prerequisites
-- **Node.js** `>= 24.9` *(required for NestJS Jest ESM tests)*
-- **Python** `3.11+`
-- **PostgreSQL** `15+`
+**Prerequisites:** Node.js **>= 24.9**, Python 3.11+, PostgreSQL 15+ (or Docker).
 
-### Step 1 — Start FastAPI (Run Alembic Migrations FIRST)
-```bash
+### 0. Database
+
+Use your own PostgreSQL, or start the one from `Fast-API/docker-compose.yml`:
+
+```powershell
+cd Fast-API
+docker compose up -d db
+```
+
+### 1. FastAPI — run Alembic FIRST
+
+```powershell
 cd Fast-API
 python -m venv venv
-.\venv\Scripts\activate          # Windows PowerShell (or: source venv/bin/activate on macOS/Linux)
+.\venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Step 2 — Start NestJS (Run TypeORM Migrations SECOND)
-> **Important:** Always run `alembic upgrade head` in `Fast-API` first. NestJS migrations add foreign keys referencing `items` and will fail fast if `items` does not exist.
+### 2. NestJS — run TypeORM migration SECOND
 
-```bash
+NestJS migrations add foreign keys to `items`, so Alembic must have run first. The migration runs from the compiled `dist/` folder, so build before migrating.
+
+```powershell
 cd Nest-API
 npm install
 npm run build
@@ -299,42 +281,35 @@ npm run migration:run
 npm run start:dev
 ```
 
-### Step 3 — Start Next.js Frontend
-```bash
+### 3. Frontend
+
+```powershell
 cd web
 npm install
 npm run dev
 ```
 
-Open **`http://localhost:3000`** in your browser.
+Open http://localhost:3000 and log in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set.
 
 ---
 
-## Testing & Verification
+## Testing
 
-```bash
-# 1. FastAPI API & Security Tests (8/8 passing)
-cd Fast-API
-pytest -v
-
-# 2. NestJS Unit Tests (14/14 passing — requires Node >= 24.9)
-cd Nest-API
-npm test
-
-# 3. NestJS Production Build
-cd Nest-API
-npm run build
-
-# 4. Frontend Type-Check, Lint & Production Build
-cd web
-npx tsc --noEmit && npm run lint && npm run build
+```powershell
+cd Fast-API;  .\venv\Scripts\python.exe -m pytest -q
+cd Nest-API;  npm test; npm run build
+cd web;       npx tsc --noEmit; npm run lint; npm run build
 ```
+
+`npm run build` in `web/` downloads Google Fonts, so it needs internet access.
 
 ---
 
 ## Troubleshooting
 
-- **`Missing "items" table` during `npm run migration:run`:** You ran NestJS migrations before FastAPI. Run `alembic upgrade head` inside `Fast-API/` first, then re-run `npm run migration:run` inside `Nest-API/`.
-- **NestJS `npm test` fails with `Must use import to load ES Module`:** Upgrade to **Node.js >= 24.9** (`node -v`).
-- **Google Maps shows a billing/key error on `/warehouse`:** Ensure the Maps JavaScript API and billing are enabled in Google Cloud Console, and restrict `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` by HTTP referrer (`http://localhost:3000/*`).
-- **`429 Too Many Requests` during manual login testing:** Auth endpoints are rate-limited to 10 requests/minute per IP; wait 60 seconds and retry.
+- **`Missing "items" table` on `npm run migration:run`** — run `alembic upgrade head` in `Fast-API/` first.
+- **Migration says no migrations found** — run `npm run build` in `Nest-API/` first.
+- **`npm test` fails with `Must use import to load ES Module`** — upgrade to Node.js 24.9 or newer.
+- **`429 Too Many Requests` on login** — auth routes allow 10 requests per minute per IP; wait a minute.
+- **Map shows a key or billing error** — enable the Maps JavaScript API and billing in Google Cloud, and allow `http://localhost:3000/*` for the key.
+- **Forgot admin password** — change `ADMIN_PASSWORD` in `Fast-API/.env` and restart FastAPI.

@@ -34,7 +34,7 @@ def get_current_user(
     if credentials is None:
         raise HTTPException(401, "Not authenticated")
     try:
-        claims = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        claims = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM], options={"require": ["exp", "sub"]})
         user = db.get(User, int(claims["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(401, "Invalid or expired token")
