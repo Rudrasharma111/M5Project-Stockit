@@ -2,12 +2,11 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
-from app.config import ADMIN_EMAIL, ADMIN_PASSWORD, GOOGLE_CLIENT_ID
+from app.config import ADMIN_EMAIL, ADMIN_PASSWORD
 from app.core.rate_limit import limiter
 from app.database.database import SessionLocal
-from app.pages.login_page import LOGIN_PAGE
 from app.models.models import User
 from app.routers import auth, items, users
 from app.core.security import hash_password
@@ -58,8 +57,3 @@ app.include_router(users.router)
 def health():
     return {"status": "ok"}
 
-@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
-def login_page():
-    if not GOOGLE_CLIENT_ID:
-        return HTMLResponse("Google login is not configured. Set GOOGLE_CLIENT_ID in .env", status_code=503)
-    return LOGIN_PAGE.replace("YOUR_GOOGLE_CLIENT_ID", GOOGLE_CLIENT_ID)
