@@ -106,7 +106,7 @@ def test_list_items_search_and_sort(client, staff_headers):
     assert [i["name"] for i in by_qty["items"]] == ["USB Hub", "Keyboard", "Rice Bag"]
 
 
-def test_item_category_and_brand_validation(client, staff_headers):
+def test_item_required_fields_validation(client, staff_headers):
     missing_category = {k: v for k, v in ITEM.items() if k != "category"}
     missing_quantity = {k: v for k, v in ITEM.items() if k != "quantity"}
     assert client.post("/items", json=missing_category, headers=staff_headers).status_code == 422

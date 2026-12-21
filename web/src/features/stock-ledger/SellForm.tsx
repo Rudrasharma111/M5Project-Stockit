@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Field, inputClass } from "@/components/ui/Field";
 import { createStockLedgerEntryApi } from "@/features/stock-ledger/stockLedgerApi";
@@ -23,15 +23,6 @@ export function SellForm({
   const [success, setSuccess] = useState<string | null>(null);
 
   const selectedItem = items.find((item) => item.id === Number(itemId));
-
-  const duplicateNames = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of items) {
-      const key = item.name.trim().toLowerCase();
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return counts;
-  }, [items]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

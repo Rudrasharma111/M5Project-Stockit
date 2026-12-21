@@ -61,21 +61,28 @@ def get_item_or_404(item_id: int, db: Session, lock: bool = False) -> Item:
     return item
 
 
+def _ensure_unique_item(
+    db: Session,
+    name: str,
+    category: str,
+    exclude_id: int | None = None,
+) -> None:
+    query = db.query(Item).filter(
+        func.lower(func.trim(Item.name)) == name.strip().lower(),
+        func.lower(func.trim(Item.category)) == category.strip().lower(),
+    )
+    if exclude_id is not None:
+        query = query.filter(Item.id != exclude_id)
+    if query.first():
+        raise HTTPException(409, "Item with same name and category already exists")
+
+
 @router.post("", response_model=ItemOut, status_code=201)
 def create_item(data: ItemIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     norm_name = _capitalize_first(data.name)
     norm_category = _capitalize_first(data.category)
 
-    duplicate = (
-        db.query(Item)
-        .filter(
-            func.lower(func.trim(Item.name)) == norm_name.lower(),
-            func.lower(func.trim(Item.category)) == norm_category.lower(),
-        )
-        .first()
-    )
-    if duplicate:
-        raise HTTPException(409, "Item with same name and category already exists")
+    _ensure_unique_item(db, norm_name, norm_category)
 
     payload = data.model_dump()
     payload["name"] = norm_name
@@ -147,8 +154,13 @@ def update_item(
     item = get_item_or_404(item_id, db, lock=True)
     can_edit_qty = user.role in ("admin", "inventory_manager")
 
-    item.name = _capitalize_first(str(data.name))
-    item.category = _capitalize_first(str(data.category))
+    norm_name = _capitalize_first(str(data.name))
+    norm_category = _capitalize_first(str(data.category))
+
+    _ensure_unique_item(db, norm_name, norm_category, exclude_id=item_id)
+
+    item.name = norm_name
+    item.category = norm_category
 
     if data.quantity is not None and data.quantity != item.quantity:
         if not can_edit_qty:
@@ -164,7 +176,11 @@ def update_item(
             user.id,
         )
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Item with same name and category already exists")
     db.refresh(item)
     return item
 

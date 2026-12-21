@@ -76,7 +76,7 @@ export function ItemsTable() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search items by name, brand, or category..."
+          placeholder="Search items by name or category..."
           className={`${inputClass} max-w-sm`}
         />
         {canEdit && (
