@@ -6,6 +6,8 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { createItemApi, updateItemApi } from "@/features/items/itemsApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
+import { Button } from "@/components/ui/Button";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 
 function capFirst(value: string): string {
   const cleaned = value.trim().replace(/\s+/g, " ");
@@ -78,9 +80,10 @@ export function ItemForm({
   }
 
   return (
-    <form
+    <SurfaceCard className="p-5">
+      <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm animate-fade-up"
+      className="space-y-4"
     >
       <h2 className="text-base font-semibold text-slate-900">
         {editingItem ? `Edit Item #${editingItem.id}` : "Add New Item"}
@@ -130,21 +133,10 @@ export function ItemForm({
       </div>
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-[#0F3D3E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F] disabled:opacity-50"
-        >
-          {saving ? "Saving..." : editingItem ? "Save Changes" : "Create Item"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          Cancel
-        </button>
+        <Button type="submit" variant="primary" disabled={saving}>{saving ? "Saving..." : editingItem ? "Save Changes" : "Create Item"}</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
-  );
+        </SurfaceCard>
+    );
 }

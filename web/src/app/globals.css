@@ -7,6 +7,14 @@
   --color-brand-teal-hover: #0a2e2f;
   --color-brand-amber: #f59e0b;
   --color-brand-amber-soft: #fef3c7;
+  --animate-border-beam: borderBeam 3s linear infinite;
+  --animate-fade-up: stockitFadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes borderBeam {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes stockitFadeUp {
@@ -20,10 +28,17 @@
   }
 }
 
-.animate-fade-up {
-  animation: stockitFadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+@layer utilities {
+  .animate-fade-up {
+    animation: var(--animate-fade-up);
+  }
 
+  .sacramento-regular {
+    font-family: var(--font-sacramento), "Sacramento", cursive;
+    font-weight: 400;
+    font-style: normal;
+  }
+}
 
 ::-webkit-scrollbar {
   width: 6px;

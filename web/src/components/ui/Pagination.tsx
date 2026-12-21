@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { Button } from "@/components/ui/Button";
+
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -17,22 +19,22 @@ export function Pagination({
         Page {currentPage} of {totalPages}
       </span>
       <div className="flex gap-2">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-50"
         >
           Previous
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage >= totalPages}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-50"
         >
           Next
-        </button>
+        </Button>
       </div>
     </div>
   );

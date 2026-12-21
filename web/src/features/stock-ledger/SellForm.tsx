@@ -8,6 +8,8 @@ import { trackEvent } from "@/lib/analytics";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 import { StockLedgerEntry } from "@/types/stock-ledger.types";
+import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 
 export function SellForm({
   items,
@@ -71,7 +73,7 @@ export function SellForm({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Field label="Item" htmlFor="sell-item">
-          <select
+          <Select
             id="sell-item"
             value={itemId}
             onChange={(e) => setItemId(e.target.value)}
@@ -85,7 +87,7 @@ export function SellForm({
                 </option>
               );
             })}
-          </select>
+          </Select>
         </Field>
 
         <Field label="Category" htmlFor="sell-category">
@@ -122,13 +124,7 @@ export function SellForm({
         </Field>
       </div>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded-lg bg-[#0F3D3E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F] disabled:opacity-50"
-      >
-        {submitting ? "Recording..." : "Record Stock Out"}
-      </button>
+      <Button type="submit" disabled={submitting}>{submitting ? "Recording..." : "Record Stock Out"}</Button>
     </form>
   );
 }

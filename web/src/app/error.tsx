@@ -19,13 +19,24 @@ export default function GlobalError({
       <p className="text-sm font-semibold uppercase tracking-wider text-rose-600">
         Something went wrong
       </p>
+
+
+
+
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
         Unexpected application error
       </h1>
+
+
       <p className="mt-3 max-w-md text-sm text-slate-600">
         {error?.message || "An unexpected error occurred while rendering this view."}
       </p>
+
+
+
       <div className="mt-6 flex items-center gap-3">
+
+
         <button
           type="button"
           onClick={() => reset()}
@@ -33,6 +44,8 @@ export default function GlobalError({
         >
           Try Again
         </button>
+
+        
         <Link
           href="/items"
           className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"

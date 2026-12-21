@@ -10,6 +10,8 @@ import {
   ManagedUser,
   updateUserRoleApi,
 } from "@/features/users/usersApi";
+import { Select } from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
 
 function buildInitialRoles(users: ManagedUser[]): Record<number, AssignableRole> {
   const roles: Record<number, AssignableRole> = {};
@@ -117,7 +119,7 @@ export function UsersTable() {
                     {isAdmin ? (
                       <span className="text-xs text-slate-400">Protected</span>
                     ) : (
-                      <select
+                      <Select
                         value={selectedRoles[user.id] ?? "staff"}
                         onChange={(e) =>
                           setSelectedRoles((prev) => ({
@@ -129,19 +131,12 @@ export function UsersTable() {
                       >
                         <option value="staff">Staff</option>
                         <option value="inventory_manager">Inventory Manager</option>
-                      </select>
+                      </Select>
                     )}
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     {!isAdmin && (
-                      <button
-                        type="button"
-                        disabled={savingId === user.id}
-                        onClick={() => handleSaveRole(user)}
-                        className="rounded-lg bg-[#0F3D3E] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0A2E2F] disabled:opacity-50"
-                      >
-                        {savingId === user.id ? "Saving..." : "Save"}
-                      </button>
+                      <Button type="button" variant="primary" size="sm" disabled={savingId === user.id} onClick={() => handleSaveRole(user)}>{savingId === user.id ? "Saving..." : "Save"}</Button>
                     )}
                   </td>
                 </tr>

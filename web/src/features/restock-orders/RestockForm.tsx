@@ -7,6 +7,8 @@ import { createRestockOrderApi } from "@/features/restock-orders/restockOrdersAp
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 import { RestockOrder } from "@/types/restock-order.types";
+import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 
 export function RestockForm({
   items,
@@ -59,7 +61,7 @@ export function RestockForm({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Field label="Item" htmlFor="restock-item">
-          <select
+          <Select
             id="restock-item"
             value={itemId}
             onChange={(e) => setItemId(e.target.value)}
@@ -73,7 +75,7 @@ export function RestockForm({
                 </option>
               );
             })}
-          </select>
+          </Select>
         </Field>
 
         <Field label="Category" htmlFor="restock-category">
@@ -110,13 +112,7 @@ export function RestockForm({
         </Field>
       </div>
 
-      <button
-        type="submit"
-        disabled={submitting || items.length === 0}
-        className="rounded-lg bg-[#0F3D3E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F] disabled:opacity-50"
-      >
-        {submitting ? "Creating..." : "Create Request"}
-      </button>
+      <Button type="submit" variant="primary" disabled={submitting || items.length === 0}>{submitting ? "Creating..." : "Create Request"}</Button>
     </form>
   );
 }

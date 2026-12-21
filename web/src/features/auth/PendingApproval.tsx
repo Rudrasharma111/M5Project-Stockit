@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthContext";
+import { Button } from "@/components/ui/Button";
 
 export function PendingApproval() {
   const router = useRouter();
@@ -28,13 +29,7 @@ export function PendingApproval() {
           you a role before you can view or manage inventory.
         </p>
 
-        <button
-          type="button"
-          onClick={handleBackToLogin}
-          className="mt-6 w-full rounded-lg bg-[#0F3D3E] py-2 text-sm font-medium text-white hover:bg-[#0A2E2F]"
-        >
-          Sign out &amp; Sign in again
-        </button>
+        <Button type="button" variant="primary" className="mt-6 w-full" onClick={handleBackToLogin}>Sign out &amp; Sign in again</Button>
       </div>
     </div>
   );

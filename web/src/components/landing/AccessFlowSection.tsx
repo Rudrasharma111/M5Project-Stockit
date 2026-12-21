@@ -21,7 +21,7 @@ export function AccessFlowSection() {
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
           {/* Step 1 */}
-          <div className="flex flex-col rounded-2xl border border-[#D99B52]/40 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5">
+          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
                 <svg
@@ -59,7 +59,7 @@ export function AccessFlowSection() {
           </div>
 
           {/* Step 2 */}
-          <div className="flex flex-col rounded-2xl border border-[#F59E0B]/50 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5">
+          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#FEF3C7] text-amber-700">
                 <svg
@@ -101,7 +101,7 @@ export function AccessFlowSection() {
           </div>
 
           {/* Step 3 */}
-          <div className="flex flex-col rounded-2xl border border-[#D99B52]/40 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5">
+          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
                 <svg
@@ -132,7 +132,8 @@ export function AccessFlowSection() {
               Start Your Shift
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-              Once approved, sign in to access Product Inventory, the Sell & Ledger, and the Restock Board based on your assigned role.
+              Once approved, sign in to access Product Inventory, the Sell &amp;
+              Ledger, and the Restock Board based on your assigned role.
             </p>
           </div>
         </div>

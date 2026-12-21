@@ -17,7 +17,7 @@ export default function NotFound() {
           href="/items"
           className="rounded-lg bg-[#0F3D3E] px-4 py-2 text-sm font-medium text-white hover:bg-[#0A2E2F]"
         >
-          Go to Inventory
+          Go back
         </Link>
         <Link
           href="/login"

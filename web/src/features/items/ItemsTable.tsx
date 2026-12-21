@@ -9,6 +9,8 @@ import { ItemsList } from "@/features/items/ItemsList";
 import { deleteItemApi, getItemsApi } from "@/features/items/itemsApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
+import { Button } from "@/components/ui/Button";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 
 const PAGE_LIMIT = 10;
 
@@ -80,16 +82,7 @@ export function ItemsTable() {
           className={`${inputClass} max-w-sm`}
         />
         {canEdit && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setShowForm((prev) => !prev);
-            }}
-            className="rounded-lg bg-[#0F3D3E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F]"
-          >
-            {showForm && !editingItem ? "Close Form" : "+ Add Item"}
-          </button>
+          <Button type="button" variant="primary" onClick={() => { setEditingItem(null); setShowForm((prev) => !prev); }}>{showForm && !editingItem ? "Close Form" : "+ Add Item"}</Button>
         )}
       </div>
 
@@ -115,9 +108,9 @@ export function ItemsTable() {
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 animate-pulse">
+        <SurfaceCard className="p-8 text-center text-sm text-slate-500 animate-pulse">
           Loading items...
-        </div>
+        </SurfaceCard>
       ) : (
         <ItemsList
           items={items}

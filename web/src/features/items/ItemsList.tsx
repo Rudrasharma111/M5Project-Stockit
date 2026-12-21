@@ -1,3 +1,4 @@
+import { Pagination } from "@/components/ui/Pagination";
 ﻿import { Item } from "@/types/item.types";
 
 export function ItemsList({
@@ -88,29 +89,7 @@ export function ItemsList({
         </table>
       )}
 
-      <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-600">
-        <span>
-          Page {page} of {totalPages} ({total} total)
-        </span>
-        <div className="space-x-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   );
 }

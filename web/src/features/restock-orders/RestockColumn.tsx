@@ -1,6 +1,7 @@
 import { DragEvent } from "react";
 import { formatDate } from "@/lib/format";
 import { RestockOrder, RestockStatus } from "@/types/restock-order.types";
+import { Button } from "@/components/ui/Button";
 
 const NEXT_STATUS: Partial<Record<RestockStatus, RestockStatus>> = {
   REQUESTED: "APPROVED",
@@ -113,34 +114,13 @@ export function RestockColumn({
                 {(canMove || canDelete) && !isLocked && (
                   <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
                     {canMove && prevStatus && (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => onMove(order, prevStatus)}
-                        className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-                      >
-                        Back
-                      </button>
+                      <Button type="button" variant="secondary" size="sm" disabled={isBusy} onClick={() => onMove(order, prevStatus)}>Back</Button>
                     )}
                     {canMove && nextStatus && (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => onMove(order, nextStatus)}
-                        className="rounded-md bg-[#0F3D3E] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#0A2E2F] disabled:opacity-50"
-                      >
-                        {NEXT_LABELS[order.status]}
-                      </button>
+                      <Button type="button" variant="primary" size="sm" disabled={isBusy} onClick={() => onMove(order, nextStatus)}>{NEXT_LABELS[order.status]}</Button>
                     )}
                     {canDelete && (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => onDelete(order)}
-                        className="ml-auto rounded-md border border-red-200 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        Delete
-                      </button>
+                      <Button type="button" variant="danger" size="sm" disabled={isBusy} className="ml-auto" onClick={() => onDelete(order)}>Delete</Button>
                     )}
                   </div>
                 )}
