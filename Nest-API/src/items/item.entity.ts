@@ -12,8 +12,6 @@ export class Item {
   category: string;
 
   @Column({ type: 'varchar', length: 60 })
-  brand: string;
-
   @Column({ type: 'int', default: 0 })
   quantity: number;
 

@@ -75,8 +75,9 @@ export function RestockColumn({
           <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
             No orders
           </p>
-        ) : (
-          orders.map((order) => {
+        ) : (() => {
+          const visibleOrders = status === "RECEIVED" ? orders.slice(0, 10) : orders;
+          return visibleOrders.map((order) => {
             const isLocked = order.status === "RECEIVED";
             const isBusy = busyOrderId === order.id;
             const nextStatus = NEXT_STATUS[order.status];
@@ -100,7 +101,7 @@ export function RestockColumn({
                 </div>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  #{order.id} · {formatDate(order.createdAt)}
+                  #{order.id} · Item #{order.itemId}{order.requestedBy != null ? ` · User #${order.requestedBy}` : ""} · {formatDate(order.createdAt)}
                 </p>
                 {order.supplierName && (
                   <p className="mt-1 text-xs text-slate-600">Supplier: {order.supplierName}</p>
@@ -145,8 +146,8 @@ export function RestockColumn({
                 )}
               </div>
             );
-          })
-        )}
+          });
+        })()}
       </div>
     </div>
   );

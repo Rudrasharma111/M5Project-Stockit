@@ -1,12 +1,19 @@
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import inspect, or_, text
+from sqlalchemy import inspect, or_, text, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database.database import get_db
 from app.models.models import Item, User
 from app.schemas.schemas import ItemIn, ItemOut, ItemPage, ItemUpdate
 from app.core.security import get_current_user, require_admin_or_manager
+
+def _capitalize_first(value: str) -> str:
+    cleaned = " ".join(value.strip().split())
+    if not cleaned:
+        return cleaned
+    return cleaned[0].upper() + cleaned[1:]
+
 
 router = APIRouter(prefix="/items", tags=["Items"], dependencies=[Depends(get_current_user)])
 
@@ -56,11 +63,33 @@ def get_item_or_404(item_id: int, db: Session, lock: bool = False) -> Item:
 
 @router.post("", response_model=ItemOut, status_code=201)
 def create_item(data: ItemIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    item = Item(**data.model_dump(), created_by=user.id)
+    norm_name = _capitalize_first(data.name)
+    norm_category = _capitalize_first(data.category)
+
+    duplicate = (
+        db.query(Item)
+        .filter(
+            func.lower(func.trim(Item.name)) == norm_name.lower(),
+            func.lower(func.trim(Item.category)) == norm_category.lower(),
+        )
+        .first()
+    )
+    if duplicate:
+        raise HTTPException(409, "Item with same name and category already exists")
+
+    payload = data.model_dump()
+    payload["name"] = norm_name
+    payload["category"] = norm_category
+
+    item = Item(**payload, created_by=user.id)
     db.add(item)
     db.flush()
     add_ledger_row(db, item, "IN", item.quantity, "Initial stock", user.id)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Item with same name and category already exists")
     db.refresh(item)
     return item
 
@@ -71,7 +100,6 @@ def list_items(
     limit: int = Query(10, ge=1, le=100),
     search: str | None = Query(None, max_length=100),
     category: str | None = Query(None, max_length=60),
-    brand: str | None = Query(None, max_length=60),
     sort: Literal[
         "id_asc",
         "id_desc",
@@ -89,13 +117,10 @@ def list_items(
             or_(
                 Item.name.ilike(term),
                 Item.category.ilike(term),
-                Item.brand.ilike(term),
             )
         )
     if category and category.strip():
         query = query.filter(Item.category == category.strip())
-    if brand and brand.strip():
-        query = query.filter(Item.brand == brand.strip())
 
     total = query.count()
     items = (
@@ -122,9 +147,8 @@ def update_item(
     item = get_item_or_404(item_id, db, lock=True)
     can_edit_qty = user.role in ("admin", "inventory_manager")
 
-    item.name = data.name
-    item.category = data.category
-    item.brand = data.brand
+    item.name = _capitalize_first(str(data.name))
+    item.category = _capitalize_first(str(data.category))
 
     if data.quantity is not None and data.quantity != item.quantity:
         if not can_edit_qty:

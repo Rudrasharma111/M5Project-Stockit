@@ -7,6 +7,11 @@ import { createItemApi, updateItemApi } from "@/features/items/itemsApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 
+function capFirst(value: string): string {
+  const cleaned = value.trim().replace(/\s+/g, " ");
+  return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : cleaned;
+}
+
 export function ItemForm({
   editingItem,
   existingItems = [],
@@ -22,7 +27,6 @@ export function ItemForm({
 }) {
   const [name, setName] = useState(editingItem?.name ?? "");
   const [category, setCategory] = useState(editingItem?.category ?? "");
-  const [brand, setBrand] = useState(editingItem?.brand ?? "");
   const [quantity, setQuantity] = useState(String(editingItem?.quantity ?? 1));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,19 +38,14 @@ export function ItemForm({
     return Array.from(new Set(dynamic));
   }, [existingItems]);
 
-  const brandSuggestions = useMemo(() => {
-    const dynamic = existingItems.map((i) => i.brand.trim()).filter(Boolean);
-    return Array.from(new Set(dynamic));
-  }, [existingItems]);
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
     const parsedQty = isQtyReadOnly ? editingItem!.quantity : Number(quantity);
 
-    if (!name.trim() || !category.trim() || !brand.trim()) {
-      return setError("Name, category, and brand are required.");
+    if (!name.trim() || !category.trim()) {
+      return setError("Name and category are required.");
     }
     const minQty = editingItem ? 0 : 1;
     if (!Number.isInteger(parsedQty) || parsedQty < minQty || parsedQty > 10000) {
@@ -54,9 +53,8 @@ export function ItemForm({
     }
 
     const basePayload = {
-      name: name.trim(),
-      category: category.trim(),
-      brand: brand.trim(),
+      name: capFirst(name),
+      category: capFirst(category),
     };
 
     setSaving(true);
@@ -114,22 +112,6 @@ export function ItemForm({
           <datalist id="category-options">
             {categorySuggestions.map((c) => (
               <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
-
-        <Field label="Brand" htmlFor="item-brand">
-          <input
-            id="item-brand"
-            list="brand-options"
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-            placeholder="Select or type new..."
-            className={inputClass}
-          />
-          <datalist id="brand-options">
-            {brandSuggestions.map((b) => (
-              <option key={b} value={b} />
             ))}
           </datalist>
         </Field>

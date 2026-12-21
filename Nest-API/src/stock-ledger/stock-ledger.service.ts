@@ -1,10 +1,11 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import { AuthUser } from '../auth/jwt.strategy';
 import { Item } from '../items/item.entity';
 import { CreateStockLedgerDto } from './create-stock-ledger.dto';
 import {
@@ -64,10 +65,24 @@ export class StockLedgerService {
     });
   }
 
-  async findAll(itemId?: number, limit = 100): Promise<StockLedgerEntry[]> {
+  async findAll(
+    user: AuthUser,
+    itemId?: number,
+    limit = 100,
+  ): Promise<StockLedgerEntry[]> {
     const safeLimit = Math.min(500, Math.max(1, limit || 100));
+    const where: FindOptionsWhere<StockLedgerEntry> = {};
+
+    if (itemId) {
+      where.itemId = itemId;
+    }
+
+    if (user.role === 'staff') {
+      where.performedBy = user.userId;
+    }
+
     return this.ledgerRepo.find({
-      where: itemId ? { itemId } : {},
+      where,
       order: { createdAt: 'DESC', id: 'DESC' },
       take: safeLimit,
     });

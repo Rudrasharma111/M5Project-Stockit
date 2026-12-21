@@ -1,4 +1,4 @@
-import { Item } from "@/types/item.types";
+﻿import { Item } from "@/types/item.types";
 
 export function ItemsList({
   items,
@@ -33,9 +33,9 @@ export function ItemsList({
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
             <tr>
+              <th className="px-5 py-3">ID</th>
               <th className="px-5 py-3">Name</th>
               <th className="px-5 py-3">Category</th>
-              <th className="px-5 py-3">Brand</th>
               <th className="px-5 py-3 text-right">Stock</th>
               {(canEdit || canDelete) && <th className="px-5 py-3 text-right">Actions</th>}
             </tr>
@@ -43,9 +43,11 @@ export function ItemsList({
           <tbody className="divide-y divide-slate-100">
             {items.map((item) => (
               <tr key={item.id} className="hover:bg-slate-50/70">
+                <td className="whitespace-nowrap px-5 py-3 font-mono text-xs text-slate-500">
+                  {item.id}
+                </td>
                 <td className="px-5 py-3 font-medium text-slate-900">{item.name}</td>
                 <td className="px-5 py-3 text-slate-600">{item.category}</td>
-                <td className="px-5 py-3 text-slate-600">{item.brand}</td>
                 <td className="px-5 py-3 text-right tabular-nums">
                   <span
                     className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -112,3 +114,6 @@ export function ItemsList({
     </div>
   );
 }
+
+
+

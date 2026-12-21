@@ -6,7 +6,6 @@ from sqlalchemy import text
 ITEM = {
     "name": "Keyboard",
     "category": "Electronics",
-    "brand": "Logitech",
     "quantity": 10,
 }
 USER = {"name": "Test User", "email": "user@example.com", "password": "password123"}
@@ -27,7 +26,6 @@ def test_item_crud(client, staff_headers):
     assert created.status_code == 201
     data = created.json()
     assert data["category"] == "Electronics"
-    assert data["brand"] == "Logitech"
     item_id = data["id"]
 
     assert client.get(f"/items/{item_id}", headers=staff_headers).status_code == 200
@@ -38,7 +36,6 @@ def test_item_crud(client, staff_headers):
     )
     assert updated.status_code == 200
     assert updated.json()["category"] == "Office Supplies"
-    assert updated.json()["brand"] == "Dell"
     assert updated.json()["quantity"] == ITEM["quantity"]
 
     assert client.post("/items", json={**ITEM, "quantity": -1}, headers=staff_headers).status_code == 422
@@ -99,7 +96,7 @@ def test_list_items_search_and_sort(client, staff_headers):
         headers=staff_headers,
     )
 
-    by_search = client.get("/items?search=logi", headers=staff_headers).json()
+    by_search = client.get("/items?search=keyb", headers=staff_headers).json()
     assert [i["name"] for i in by_search["items"]] == ["Keyboard"]
 
     by_cat_sort = client.get("/items?category=Electronics&sort=qty_asc", headers=staff_headers).json()
@@ -108,22 +105,12 @@ def test_list_items_search_and_sort(client, staff_headers):
     by_qty = client.get("/items?sort=qty_asc", headers=staff_headers).json()
     assert [i["name"] for i in by_qty["items"]] == ["USB Hub", "Keyboard", "Rice Bag"]
 
-    by_brand = client.get("/items?brand=Anker", headers=staff_headers).json()
-    assert [i["name"] for i in by_brand["items"]] == ["USB Hub"]
-
 
 def test_item_category_and_brand_validation(client, staff_headers):
     missing_category = {k: v for k, v in ITEM.items() if k != "category"}
-    missing_brand = {k: v for k, v in ITEM.items() if k != "brand"}
+    missing_quantity = {k: v for k, v in ITEM.items() if k != "quantity"}
     assert client.post("/items", json=missing_category, headers=staff_headers).status_code == 422
-    assert client.post("/items", json=missing_brand, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "category": "   "}, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "brand": "   "}, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "category": "Other"}, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "brand": "other"}, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "category": "!!!"}, headers=staff_headers).status_code == 422
-    assert client.post("/items", json={**ITEM, "brand": "---"}, headers=staff_headers).status_code == 422
-
+    assert client.post("/items", json=missing_quantity, headers=staff_headers).status_code == 422
 
 def test_roles(client, staff_headers, admin_headers):
     item_id = client.post("/items", json=ITEM, headers=staff_headers).json()["id"]

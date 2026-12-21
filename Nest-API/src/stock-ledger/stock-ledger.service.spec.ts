@@ -128,21 +128,31 @@ describe('StockLedgerService', () => {
   });
 
   it('returns ledger entries with optional itemId filter', async () => {
-    const rows = [{ id: 1, itemId: 22 }];
+    const rows = [{ id: 1 } as never];
     mockLedgerRepo.find.mockResolvedValue(rows);
 
-    await expect(service.findAll()).resolves.toEqual(rows);
+    const admin = { userId: 1, role: 'admin' };
+    const staff = { userId: 7, role: 'staff' };
+
+    await expect(service.findAll(admin)).resolves.toEqual(rows);
     expect(mockLedgerRepo.find).toHaveBeenCalledWith({
       where: {},
       order: { createdAt: 'DESC', id: 'DESC' },
       take: 100,
     });
 
-    await expect(service.findAll(22)).resolves.toEqual(rows);
-    expect(mockLedgerRepo.find).toHaveBeenLastCalledWith({
+    await expect(service.findAll(admin, 22)).resolves.toEqual(rows);
+    expect(mockLedgerRepo.find).toHaveBeenCalledWith({
       where: { itemId: 22 },
       order: { createdAt: 'DESC', id: 'DESC' },
       take: 100,
+    });
+
+    await expect(service.findAll(staff, 22, 50)).resolves.toEqual(rows);
+    expect(mockLedgerRepo.find).toHaveBeenCalledWith({
+      where: { itemId: 22, performedBy: 7 },
+      order: { createdAt: 'DESC', id: 'DESC' },
+      take: 50,
     });
   });
 });

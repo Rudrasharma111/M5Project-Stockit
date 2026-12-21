@@ -58,7 +58,6 @@ class RoleUpdate(BaseModel):
 class ItemIn(BaseModel):
     name: CleanStr = Field(min_length=1, max_length=100)
     category: CleanStr = Field(min_length=1, max_length=60)
-    brand: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=10000)
 
     @field_validator("name")
@@ -69,7 +68,7 @@ class ItemIn(BaseModel):
             raise ValueError("Product name must contain at least one letter")
         return cleaned
 
-    @field_validator("category", "brand")
+    @field_validator("category")
     @classmethod
     def validate_catalog_field(cls, value: str, info: ValidationInfo) -> str:
         cleaned = value.strip()
@@ -94,7 +93,6 @@ class ItemOut(BaseModel):
     id: int
     name: str
     category: str
-    brand: str
     quantity: int
     created_by: int
 

@@ -2,7 +2,6 @@ export interface Item {
   id: number;
   name: string;
   category: string;
-  brand: string;
   quantity: number;
   created_by: number;
 }
@@ -10,7 +9,6 @@ export interface Item {
 export interface ItemPayload {
   name: string;
   category: string;
-  brand: string;
   quantity: number;
 }
 

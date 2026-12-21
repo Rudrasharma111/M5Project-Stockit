@@ -87,7 +87,8 @@ export function UsersTable() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
             <tr>
-              <th className="px-5 py-3.5">User</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">ID</th>
+                <th className="px-5 py-3.5">User</th>
               <th className="px-5 py-3.5">Current Role</th>
               <th className="px-5 py-3.5">Assign Role</th>
               <th className="px-5 py-3.5 text-right">Action</th>
@@ -98,6 +99,7 @@ export function UsersTable() {
               const isAdmin = user.role === "admin";
               return (
                 <tr key={user.id} className="hover:bg-slate-50/70">
+                  <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{user.id}</td>
                   <td className="px-5 py-3.5">
                     <p className="font-medium text-slate-900">{user.name}</p>
                     <p className="text-xs text-slate-500">{user.email}</p>

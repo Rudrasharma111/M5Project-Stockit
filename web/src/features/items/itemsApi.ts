@@ -12,7 +12,6 @@ export type ItemSort =
 export interface ItemListParams {
   search?: string;
   category?: string;
-  brand?: string;
   sort?: ItemSort;
 }
 
@@ -23,7 +22,6 @@ export function getItemsApi(page = 1, limit = 10, params?: ItemListParams) {
   });
   if (params?.search?.trim()) qs.set("search", params.search.trim());
   if (params?.category?.trim()) qs.set("category", params.category.trim());
-  if (params?.brand?.trim()) qs.set("brand", params.brand.trim());
   if (params?.sort) qs.set("sort", params.sort);
   return apiClient<ItemPage>(`/items?${qs.toString()}`);
 }

@@ -76,10 +76,9 @@ export function RestockForm({
           >
             <option value="">Select item...</option>
             {items.map((item) => {
-              const isDup = (duplicateNames.get(item.name.trim().toLowerCase()) ?? 0) > 1;
               return (
                 <option key={item.id} value={item.id}>
-                  {isDup ? `${item.name} — ${item.brand}` : item.name}
+                  {item.name}
                 </option>
               );
             })}
@@ -91,17 +90,6 @@ export function RestockForm({
             id="restock-category"
             type="text"
             value={selectedItem?.category ?? ""}
-            disabled
-            placeholder="Select an item"
-            className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}
-          />
-        </Field>
-
-        <Field label="Brand" htmlFor="restock-brand">
-          <input
-            id="restock-brand"
-            type="text"
-            value={selectedItem?.brand ?? ""}
             disabled
             placeholder="Select an item"
             className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}

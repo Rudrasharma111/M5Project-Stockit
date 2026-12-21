@@ -88,10 +88,9 @@ export function SellForm({
           >
             <option value="">Select item...</option>
             {items.map((item) => {
-              const isDup = (duplicateNames.get(item.name.trim().toLowerCase()) ?? 0) > 1;
               return (
                 <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
-                  {isDup ? `${item.name} — ${item.brand}` : item.name}
+                  {item.name}
                 </option>
               );
             })}
@@ -103,17 +102,6 @@ export function SellForm({
             id="sell-category"
             type="text"
             value={selectedItem?.category ?? ""}
-            disabled
-            placeholder="Select an item"
-            className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}
-          />
-        </Field>
-
-        <Field label="Brand" htmlFor="sell-brand">
-          <input
-            id="sell-brand"
-            type="text"
-            value={selectedItem?.brand ?? ""}
             disabled
             placeholder="Select an item"
             className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}
