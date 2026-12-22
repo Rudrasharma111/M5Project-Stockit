@@ -1,10 +1,9 @@
-"use client";
+﻿"use client";
 
 import { FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Field, inputClass } from "@/components/ui/Field";
 import { createStockLedgerEntryApi } from "@/features/stock-ledger/stockLedgerApi";
-import { trackEvent } from "@/lib/analytics";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 import { StockLedgerEntry } from "@/types/stock-ledger.types";
@@ -46,7 +45,7 @@ export function SellForm({
         quantity: parsedQty,
       });
       onRecorded(res.entry, res.updatedQuantity);
-      trackEvent("stock_out_recorded", { itemId: parsedId, quantity: parsedQty });
+      window.gtag?.("event", "stock_out_recorded", { itemId: parsedId, quantity: parsedQty });
       setSuccess(`Recorded -${parsedQty} units. Remaining stock: ${res.updatedQuantity}.`);
       setQuantity("1");
     } catch (err) {
@@ -107,7 +106,7 @@ export function SellForm({
             type="text"
             value={selectedItem ? String(selectedItem.quantity) : ""}
             disabled
-            placeholder="—"
+            placeholder="â€”"
             className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}
           />
         </Field>

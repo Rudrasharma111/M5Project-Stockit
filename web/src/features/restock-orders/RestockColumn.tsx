@@ -1,5 +1,4 @@
 import { DragEvent } from "react";
-import { formatDate } from "@/lib/format";
 import { RestockOrder, RestockStatus } from "@/types/restock-order.types";
 import { Button } from "@/components/ui/Button";
 
@@ -102,7 +101,7 @@ export function RestockColumn({
                 </div>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  #{order.id} · Item #{order.itemId}{order.requestedBy != null ? ` · User #${order.requestedBy}` : ""} · {formatDate(order.createdAt)}
+                  #{order.id} · Item #{order.itemId}{order.requestedBy != null ? ` · User #${order.requestedBy}` : ""}
                 </p>
                 {order.supplierName && (
                   <p className="mt-1 text-xs text-slate-600">Supplier: {order.supplierName}</p>

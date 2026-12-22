@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/apiClient";
 
-export type AssignableRole = "inventory_manager" | "staff";
+export type AssignableRole = "inventory_manager" | "staff" | "pending";
 
 export interface ManagedUser {
   id: number;

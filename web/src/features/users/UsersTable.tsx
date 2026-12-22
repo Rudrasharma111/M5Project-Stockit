@@ -1,9 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { getErrorMessage } from "@/lib/format";
-import { trackEvent } from "@/lib/analytics";
 import {
   AssignableRole,
   getUsersApi,
@@ -64,7 +63,7 @@ export function UsersTable() {
       const updated = await updateUserRoleApi(user.id, nextRole);
       setUsers((prev) => prev.map((u) => (u.id === user.id ? updated : u)));
       setSuccess(`Updated ${user.name}'s role to ${nextRole.replace("_", " ")}.`);
-      trackEvent("user_role_updated", { role: nextRole });
+      window.gtag?.("event", "user_role_updated", { role: nextRole });
     } catch (err) {
       setError(getErrorMessage(err, "Failed to update role"));
     } finally {
@@ -117,9 +116,10 @@ export function UsersTable() {
                   </td>
                   <td className="px-5 py-3.5">
                     {isAdmin ? (
-                      <span className="text-xs text-slate-400">Protected</span>
+                      <span className="text-xs text-slate-600">Protected</span>
                     ) : (
                       <Select
+                        aria-label={`Change role for ${user.email}`}
                         value={selectedRoles[user.id] ?? "staff"}
                         onChange={(e) =>
                           setSelectedRoles((prev) => ({

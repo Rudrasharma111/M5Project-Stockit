@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import Image from "next/image";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import {
   BoxIcon,
   ChartIcon,
@@ -14,13 +14,6 @@ import {
   UsersIcon,
 } from "@/components/ui/Icons";
 import { useAuth } from "@/features/auth/AuthContext";
-import {
-  AnalyticsEventRecord,
-  getAnalyticsServerSnapshot,
-  getAnalyticsSnapshot,
-  isGaEnabled,
-  subscribeAnalytics,
-} from "@/lib/analytics";
 import { UserRole } from "@/types/auth.types";
 
 const NAV_ITEMS: {
@@ -82,25 +75,15 @@ export function Sidebar() {
   const [expanded, setExpanded] = useState(false);
   const [showEvents, setShowEvents] = useState(false);
 
-  const rawEvents = useSyncExternalStore(
-    subscribeAnalytics,
-    getAnalyticsSnapshot,
-    getAnalyticsServerSnapshot,
-  );
 
-  const events = useMemo<AnalyticsEventRecord[]>(() => {
-    try {
-      return JSON.parse(rawEvents) as AnalyticsEventRecord[];
-    } catch {
-      return [];
-    }
-  }, [rawEvents]);
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => role !== null && item.allowedRoles.includes(role),
   );
 
-  const displayName = role ? role.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "User";
+  const displayName = role
+    ? role.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    : "User";
 
   return (
     <aside
@@ -112,7 +95,13 @@ export function Sidebar() {
       <div className="relative flex h-16 items-center justify-between border-b border-slate-100 px-3.5">
         <Link href="/items" className="flex items-center gap-2.5 overflow-hidden">
           <div className="flex shrink-0 items-center justify-center">
-            <Image src="/favicon.ico" alt="Stockit" width={28} height={28} unoptimized />
+            <Image
+              src="/favicon.ico"
+              alt="Stockit"
+              width={28}
+              height={28}
+              unoptimized
+            />
           </div>
           {expanded && (
             <div className="min-w-0">
@@ -133,7 +122,7 @@ export function Sidebar() {
           className="absolute -right-3 top-5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#0f3d3e]/40 hover:text-[#0f3d3e]"
         >
           <ChevronRightIcon
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+            className={`text-[14px] transition-transform duration-200 ${
               expanded ? "rotate-180" : ""
             }`}
           />
@@ -163,56 +152,8 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Bottom GA4 Analytics + User Avatar */}
+      {/* User Avatar */}
       <div className="space-y-2 border-t border-slate-100 p-2.5">
-        <button
-          type="button"
-          onClick={() => setShowEvents((prev) => !prev)}
-          title={!expanded ? `Analytics (${events.length})` : undefined}
-          className={`flex w-full items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:border-[#0f3d3e]/30 hover:bg-white ${
-            expanded ? "justify-between" : "justify-center"
-          }`}
-        >
-          <span className="flex items-center gap-2">
-            <ChartIcon className="h-4 w-4 text-[#0f3d3e]" />
-            {expanded && (
-              <span className="tabular-nums">Analytics ({events.length})</span>
-            )}
-          </span>
-          {expanded && (
-            <span
-              className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                isGaEnabled
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-slate-200 text-slate-600"
-              }`}
-            >
-              {isGaEnabled ? "GA4" : "Local"}
-            </span>
-          )}
-        </button>
-
-        {showEvents && expanded && (
-          <div className="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-[11px]">
-            {events.length === 0 ? (
-              <p className="py-1 text-center text-slate-400">No events yet</p>
-            ) : (
-              events.slice(0, 6).map((ev) => (
-                <div
-                  key={ev.id}
-                  className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1"
-                >
-                  <span className="truncate font-mono text-[#0f3d3e]">
-                    {ev.name}
-                  </span>
-                  <span className="shrink-0 font-mono text-[10px] text-slate-400 tabular-nums">
-                    {ev.timestamp}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        )}
 
         <div
           className={`flex items-center gap-2.5 rounded-xl px-1.5 py-1.5 ${
@@ -240,3 +181,4 @@ export function Sidebar() {
     </aside>
   );
 }
+

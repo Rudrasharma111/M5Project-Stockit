@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/features/auth/AuthContext";
-import { trackEvent } from "@/lib/analytics";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -24,7 +23,7 @@ export default function SignupPage() {
 
     try {
       await signup({ name: name.trim(), email: email.trim(), password });
-      trackEvent("signup", { method: "password" });
+      window.gtag?.("event", "signup", { method: "password" });
       router.push("/items");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
@@ -39,7 +38,7 @@ export default function SignupPage() {
 
     try {
       await googleLogin(idToken, true);
-      trackEvent("login", { method: "google" });
+      window.gtag?.("event", "login", { method: "google" });
       router.push("/items");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google signup failed");
@@ -102,3 +101,4 @@ export default function SignupPage() {
     </div>
   );
 }
+

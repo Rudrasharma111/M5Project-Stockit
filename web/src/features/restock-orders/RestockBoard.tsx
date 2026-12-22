@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { DragEvent, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
@@ -11,7 +11,6 @@ import {
   getRestockOrdersApi,
   updateRestockStatusApi,
 } from "@/features/restock-orders/restockOrdersApi";
-import { trackEvent } from "@/lib/analytics";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 import { RestockOrder, RestockStatus } from "@/types/restock-order.types";
@@ -82,7 +81,7 @@ export function RestockBoard() {
           prev.map((i) => (i.id === order.itemId ? { ...i, quantity: res.updatedQuantity! } : i)),
         );
       }
-      trackEvent("restock_status_updated", { status: targetStatus });
+      window.gtag?.("event", "restock_status_updated", { status: targetStatus });
       setSuccess(`Order #${order.id} moved to ${targetStatus}.`);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to update order status"));
