@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { useAuth } from "@/features/auth/AuthContext";
 import { ItemForm } from "@/features/items/ItemForm";
-import { ItemsList } from "@/features/items/ItemsList";
 import { deleteItemApi, getItemsApi } from "@/features/items/itemsApi";
+import { ItemsList } from "@/features/items/ItemsList";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 
@@ -14,51 +16,59 @@ const PAGE_LIMIT = 10;
 
 export function ItemsTable() {
   const { role } = useAuth();
+
+  // Permissions
   const canEdit = role === "admin" || role === "inventory_manager" || role === "staff";
   const canEditQuantity = role === "admin" || role === "inventory_manager";
   const canDelete = role === "admin" || role === "inventory_manager";
 
+  // Data
   const [items, setItems] = useState<Item[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
+
+  // UI Status
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  // Form & Delete
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    getItemsApi(page, PAGE_LIMIT, { search })
-      .then((data) => {
-        if (!active) return;
-        setItems(data.items);
-        setTotal(data.total);
-        setError(null);
-      })
-      .catch((err) => {
-        if (active) setError(getErrorMessage(err, "Failed to load items"));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [page, search, refreshKey]);
+  // 1. Load items from backend
+  async function loadItems() {
+    try {
+      const data = await getItemsApi(page, PAGE_LIMIT, { search });
+      setItems(data.items);
+      setTotal(data.total);
+      setError(null);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load items"));
+    } finally {
+      setLoading(false);
+    }
+  }
 
+  // Run whenever page or search changes
+  useEffect(() => {
+    loadItems();
+  }, [page, search]);
+
+  // 2. Delete an item
   async function handleDelete(item: Item) {
     if (!window.confirm(`Delete "${item.name}"?`)) return;
+
     setDeletingId(item.id);
     setError(null);
     setSuccess(null);
+
     try {
       await deleteItemApi(item.id);
       setSuccess(`Deleted "${item.name}".`);
-      setRefreshKey((k) => k + 1);
+      loadItems(); // Reload list directly
     } catch (err) {
       setError(getErrorMessage(err, "Failed to delete item"));
     } finally {
@@ -66,58 +76,65 @@ export function ItemsTable() {
     }
   }
 
+  // 3. Helper actions
+  function closeForm() {
+    setShowForm(false);
+    setEditingItem(null);
+  }
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleToggleAddForm() {
+    setEditingItem(null);
+    setShowForm(!showForm);
+  }
+
   return (
-    <div className="space-y-4 animate-fade-up">
+    <div className="animate-fade-up space-y-4">
+      {/* Search + Add Button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           type="search"
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Search items by name, brand, or category..."
+          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder="Search items by name or category..."
           className={`${inputClass} max-w-sm`}
         />
         {canEdit && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setShowForm((prev) => !prev);
-            }}
-            className="rounded-lg bg-[#0F3D3E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F]"
-          >
+          <Button type="button" variant="primary" onClick={handleToggleAddForm}>
             {showForm && !editingItem ? "Close Form" : "+ Add Item"}
-          </button>
+          </Button>
         )}
       </div>
 
+      {/* Alerts */}
       <Alert kind="error" message={error} />
       <Alert kind="success" message={success} />
 
+      {/* Add / Edit Form */}
       {canEdit && showForm && (
-        <ItemForm existingItems={items}
+        <ItemForm
           key={editingItem?.id ?? "new"}
+          existingItems={items}
           editingItem={editingItem}
           canEditQuantity={canEditQuantity}
-          onCancel={() => {
-            setShowForm(false);
-            setEditingItem(null);
-          }}
+          onCancel={closeForm}
           onSaved={(msg) => {
-            setShowForm(false);
-            setEditingItem(null);
+            closeForm();
             setSuccess(msg);
-            setRefreshKey((k) => k + 1);
+            loadItems(); // Reload list directly
           }}
         />
       )}
 
+      {/* Table or Loading */}
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 animate-pulse">
+        <SurfaceCard className="animate-pulse p-8 text-center text-sm text-slate-500">
           Loading items...
-        </div>
+        </SurfaceCard>
       ) : (
         <ItemsList
           items={items}

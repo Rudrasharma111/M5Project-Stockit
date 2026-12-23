@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -42,18 +46,43 @@ describe('StockLedgerService', () => {
     service = module.get<StockLedgerService>(StockLedgerService);
   });
 
-  it('rejects direct IN movements because stock additions must go through Restock Board', async () => {
+  it('adds quantity and saves an IN ledger entry for an inventory manager', async () => {
+    mockManager.findOne.mockResolvedValue({ id: 22, name: 'pen', quantity: 0 });
+    mockManager.create.mockImplementation((_entity: unknown, data: unknown) => data);
+    mockManager.save.mockImplementation(async (_entity: unknown, data: unknown) => data);
+
+    const result = await service.recordMovement(
+      { itemId: 22, type: StockMovementType.IN, quantity: 5 },
+      3,
+      'inventory_manager',
+    );
+
+    expect(mockManager.findOne).toHaveBeenCalledWith(Item, {
+      where: { id: 22 },
+      lock: { mode: 'pessimistic_write' },
+    });
+    expect(result).toEqual({
+      updatedQuantity: 5,
+      entry: {
+        itemId: 22,
+        itemName: 'pen',
+        type: StockMovementType.IN,
+        quantity: 5,
+        note: 'Stock received',
+        performedBy: 3,
+      },
+    });
+    expect(mockManager.save).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not allow staff to add stock', async () => {
     await expect(
       service.recordMovement(
-        {
-          itemId: 22,
-          type: StockMovementType.IN,
-          quantity: 5,
-          note: 'Manual add attempt',
-        },
-        1,
+        { itemId: 22, type: StockMovementType.IN, quantity: 5 },
+        2,
+        'staff',
       ),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(ForbiddenException);
 
     expect(mockDataSource.transaction).not.toHaveBeenCalled();
     expect(mockManager.save).not.toHaveBeenCalled();
@@ -73,6 +102,7 @@ describe('StockLedgerService', () => {
         note: '  [Sale] Rahul  ',
       },
       2,
+      'staff',
     );
 
     expect(mockManager.findOne).toHaveBeenCalledWith(Item, {
@@ -104,6 +134,7 @@ describe('StockLedgerService', () => {
           quantity: 5,
         },
         1,
+        'admin',
       ),
     ).rejects.toThrow(BadRequestException);
 
@@ -121,6 +152,7 @@ describe('StockLedgerService', () => {
           quantity: 5,
         },
         1,
+        'admin',
       ),
     ).rejects.toThrow(NotFoundException);
 
@@ -128,21 +160,31 @@ describe('StockLedgerService', () => {
   });
 
   it('returns ledger entries with optional itemId filter', async () => {
-    const rows = [{ id: 1, itemId: 22 }];
+    const rows = [{ id: 1 } as never];
     mockLedgerRepo.find.mockResolvedValue(rows);
 
-    await expect(service.findAll()).resolves.toEqual(rows);
+    const admin = { userId: 1, role: 'admin' };
+    const staff = { userId: 7, role: 'staff' };
+
+    await expect(service.findAll(admin)).resolves.toEqual(rows);
     expect(mockLedgerRepo.find).toHaveBeenCalledWith({
       where: {},
       order: { createdAt: 'DESC', id: 'DESC' },
       take: 100,
     });
 
-    await expect(service.findAll(22)).resolves.toEqual(rows);
-    expect(mockLedgerRepo.find).toHaveBeenLastCalledWith({
+    await expect(service.findAll(admin, 22)).resolves.toEqual(rows);
+    expect(mockLedgerRepo.find).toHaveBeenCalledWith({
       where: { itemId: 22 },
       order: { createdAt: 'DESC', id: 'DESC' },
       take: 100,
+    });
+
+    await expect(service.findAll(staff, 22, 50)).resolves.toEqual(rows);
+    expect(mockLedgerRepo.find).toHaveBeenCalledWith({
+      where: { itemId: 22, performedBy: 7 },
+      order: { createdAt: 'DESC', id: 'DESC' },
+      take: 50,
     });
   });
 });

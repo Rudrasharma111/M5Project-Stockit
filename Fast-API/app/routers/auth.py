@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
-from app.core.rate_limit import limiter
+from sqlalchemy.orm import Session
+
+from app.core.security import create_access_token, hash_password, verify_google_token, verify_password
 from app.database.database import get_db
 from app.models.models import User
 from app.schemas.schemas import GoogleLoginRequest, LoginRequest, SignupRequest, TokenResponse, UserOut
-from app.core.security import create_access_token, hash_password, verify_google_token, verify_password
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -26,29 +26,26 @@ def create_user(db: Session, name: str, email: str, password_hash: str | None = 
     return user
 
 
+def _issue_token(user: User) -> TokenResponse:
+    return TokenResponse(access_token=create_access_token(user), role=user.role)
+
+
 @router.post("/signup", response_model=UserOut, status_code=201)
-@limiter.limit("10/minute")
-def signup(request: Request, data: SignupRequest, db: Session = Depends(get_db)):
-    if find_user(db, data.email):
-        raise HTTPException(409, "Email already registered")
+def signup(data: SignupRequest, db: Session = Depends(get_db)):
     return create_user(db, data.name, data.email, hash_password(data.password))
 
 
 @router.post("/login", response_model=TokenResponse)
-@limiter.limit("10/minute")
-def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
+def login(data: LoginRequest, db: Session = Depends(get_db)):
     user = find_user(db, data.email)
     if not user or not user.password_hash or not verify_password(data.password, user.password_hash):
         raise HTTPException(401, "Wrong email or password")
-    return TokenResponse(access_token=create_access_token(user), role=user.role)
+    return _issue_token(user)
 
 
 @router.post("/google", response_model=TokenResponse)
-@limiter.limit("10/minute")
-def google_login(request: Request, data: GoogleLoginRequest, db: Session = Depends(get_db)):
+def google_login(data: GoogleLoginRequest, db: Session = Depends(get_db)):
     info = verify_google_token(data.id_token)
-    user = find_user(db, info["email"])
-    if user is None:
-        name = info.get("name") or info["email"].split("@")[0]
-        user = create_user(db, name, info["email"])
-    return TokenResponse(access_token=create_access_token(user), role=user.role)
+    email = info["email"]
+    user = find_user(db, email) or create_user(db, info.get("name") or email.split("@")[0], email)
+    return _issue_token(user)

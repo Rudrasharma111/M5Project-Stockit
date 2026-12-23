@@ -1,12 +1,6 @@
 export type UserRole = "admin" | "inventory_manager" | "staff" | "pending";
 
-export interface User {
-  id: number;
-  name: string;
-  email: string;
-  role: UserRole;
-}
-
+// Outgoing (Frontend -> Backend)
 export interface LoginPayload {
   email: string;
   password: string;
@@ -20,6 +14,14 @@ export interface SignupPayload {
 
 export interface GoogleLoginPayload {
   id_token: string;
+}
+
+// Incoming (Backend -> Frontend)
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
 }
 
 export interface AuthResponse {

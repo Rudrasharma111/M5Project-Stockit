@@ -1,4 +1,4 @@
-"use client";
+"use client"; // Browser auth guards, router redirect, and window.location.replace require Client Component
 
 import React, { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +7,7 @@ import { LogoutIcon } from "@/components/ui/Icons";
 import { useAuth } from "@/features/auth/AuthContext";
 import { PendingApproval } from "@/features/auth/PendingApproval";
 
+// No-op subscription because the client date label does not need live updates
 const emptySubscribe = () => () => {};
 
 function getClientDateLabel(): string {
@@ -18,43 +19,49 @@ function getClientDateLabel(): string {
   });
 }
 
+// Protected shell for dashboard routes (/items, /stock-ledger, /users, /warehouse)
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { token, role, isLoading, logout } = useAuth();
+  const { token, role, logout } = useAuth();
   const router = useRouter();
   const isAuthenticated = Boolean(token);
 
+  // false on the server and during hydration, true right after
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  // Hydrate date only on the client to avoid SSR/client text mismatch
   const dateLabel = useSyncExternalStore(
     emptySubscribe,
     getClientDateLabel,
     () => "",
   );
 
+  // Kick unauthenticated visitors back to /login
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isAuthenticated) {
       router.replace("/login");
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, router]);
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f9f9] text-sm font-medium text-slate-500">
-        Loading workspace...
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
+  // The server cannot read localStorage, so the first client render must match its empty output.
+  // Also render nothing while router.replace("/login") takes over.
+  if (!isClient || !isAuthenticated) {
     return null;
   }
 
+  // Block workspace access until an admin assigns a non-pending role
   if (role === "pending") {
     return <PendingApproval />;
   }
 
+  // Clear auth storage and force a clean reset to the landing page
   const handleLogout = () => {
     logout();
     window.location.replace("/");
@@ -80,7 +87,6 @@ export default function DashboardLayout({
               <h2 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
                 Welcome back
               </h2>
-
               <p className="truncate text-xs font-medium text-slate-500">
                 {roleSubtitle}
               </p>

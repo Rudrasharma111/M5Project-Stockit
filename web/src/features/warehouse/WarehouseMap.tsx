@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { Alert } from "@/components/ui/Alert";
 import { getErrorMessage } from "@/lib/format";
-import { loadGoogleMaps } from "@/lib/loadGoogleMaps";
 
 const API_KEY = (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "").trim();
 const WAREHOUSE_NAME =
@@ -16,6 +16,8 @@ const LNG = Number(LNG_RAW);
 const HAS_KEY = API_KEY.length > 0;
 const HAS_COORDS =
   LAT_RAW !== "" && LNG_RAW !== "" && Number.isFinite(LAT) && Number.isFinite(LNG);
+
+let mapsConfigured = false;
 
 export function WarehouseMap() {
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -35,19 +37,39 @@ export function WarehouseMap() {
       );
     };
 
-    loadGoogleMaps(API_KEY)
-      .then((maps) => {
+    if (!mapsConfigured) {
+      setOptions({ key: API_KEY, v: "weekly" });
+      mapsConfigured = true;
+    }
+
+    Promise.all([importLibrary("maps"), importLibrary("marker")])
+      .then(([mapsLib, markerLib]) => {
         if (!active || !mapRef.current) return;
+
         const position = { lat: LAT, lng: LNG };
-        const map = new maps.Map(mapRef.current, {
+        const MapConstructor = mapsLib.Map as new (
+          el: HTMLElement,
+          opts: Record<string, unknown>,
+        ) => unknown;
+        const MarkerConstructor = markerLib.Marker as new (
+          opts: Record<string, unknown>,
+        ) => unknown;
+
+        const map = new MapConstructor(mapRef.current, {
           center: position,
           zoom: 15,
           streetViewControl: false,
         });
-        new maps.Marker({ position, map, title: WAREHOUSE_NAME });
+
+        new MarkerConstructor({
+          position,
+          map,
+          title: WAREHOUSE_NAME,
+        });
+
         setStatus("ready");
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (!active) return;
         setStatus("error");
         setError(getErrorMessage(err, "Failed to load Google Maps."));
@@ -55,6 +77,7 @@ export function WarehouseMap() {
 
     return () => {
       active = false;
+      delete win.gm_authFailure;
     };
   }, []);
 

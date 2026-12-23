@@ -1,7 +1,8 @@
-import {
+﻿import {
   Body,
   Controller,
   Get,
+  ParseIntPipe,
   Post,
   Query,
   Req,
@@ -13,7 +14,6 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateStockLedgerDto } from './create-stock-ledger.dto';
 import { ParseIdPipe } from '../common/parse-id.pipe';
-import { ParseIntPipe } from '@nestjs/common';
 import { StockLedgerService } from './stock-ledger.service';
 
 @Controller('stock-ledger')
@@ -27,14 +27,20 @@ export class StockLedgerController {
     @Body() dto: CreateStockLedgerDto,
     @Req() req: { user: AuthUser },
   ) {
-    return this.stockLedgerService.recordMovement(dto, req.user.userId);
+    return this.stockLedgerService.recordMovement(
+      dto,
+      req.user.userId,
+      req.user.role,
+    );
   }
 
   @Get()
+  @Roles('admin', 'inventory_manager', 'staff')
   findAll(
+    @Req() req: { user: AuthUser },
     @Query('itemId', ParseIdPipe) itemId?: number,
     @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ) {
-    return this.stockLedgerService.findAll(itemId, limit);
+    return this.stockLedgerService.findAll(req.user, itemId, limit);
   }
 }

@@ -1,11 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
-import {
-  AuthResponse,
-  GoogleLoginPayload,
-  LoginPayload,
-  SignupPayload,
-  User,
-} from "@/types/auth.types";
+import {AuthResponse,GoogleLoginPayload,LoginPayload,SignupPayload, User,} from "@/types/auth.types";
 
 export function loginApi(payload: LoginPayload) {
   return apiClient<AuthResponse>("/auth/login", {

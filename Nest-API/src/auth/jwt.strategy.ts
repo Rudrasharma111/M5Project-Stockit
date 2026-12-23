@@ -9,6 +9,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { DataSource } from 'typeorm';
 
 export interface JwtPayload {
+  exp?: number;
   sub: string;
   role: string;
 }

@@ -1,15 +1,18 @@
-"use client";
+"use client"; // Router navigation and useAuth hook require a Next.js client component
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthContext";
+import { Button } from "@/components/ui/Button";
 
+// Shown when a user is authenticated but has not been assigned a role by an admin yet
 export function PendingApproval() {
   const router = useRouter();
   const { logout } = useAuth();
 
+  // Clear local auth state and replace history so Back does not return to this screen
   function handleBackToLogin() {
     logout();
-    router.push("/login");
+    router.replace("/login");
   }
 
   return (
@@ -28,13 +31,14 @@ export function PendingApproval() {
           you a role before you can view or manage inventory.
         </p>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          className="mt-6 w-full"
           onClick={handleBackToLogin}
-          className="mt-6 w-full rounded-lg bg-[#0F3D3E] py-2 text-sm font-medium text-white hover:bg-[#0A2E2F]"
         >
-          Sign out &amp; Sign in again
-        </button>
+          Sign in again
+        </Button>
       </div>
     </div>
   );

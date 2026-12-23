@@ -6,6 +6,13 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { createItemApi, updateItemApi } from "@/features/items/itemsApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
+import { Button } from "@/components/ui/Button";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
+
+function capFirst(value: string): string {
+  const cleaned = value.trim().replace(/\s+/g, " ");
+  return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : cleaned;
+}
 
 export function ItemForm({
   editingItem,
@@ -22,7 +29,6 @@ export function ItemForm({
 }) {
   const [name, setName] = useState(editingItem?.name ?? "");
   const [category, setCategory] = useState(editingItem?.category ?? "");
-  const [brand, setBrand] = useState(editingItem?.brand ?? "");
   const [quantity, setQuantity] = useState(String(editingItem?.quantity ?? 1));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,19 +40,14 @@ export function ItemForm({
     return Array.from(new Set(dynamic));
   }, [existingItems]);
 
-  const brandSuggestions = useMemo(() => {
-    const dynamic = existingItems.map((i) => i.brand.trim()).filter(Boolean);
-    return Array.from(new Set(dynamic));
-  }, [existingItems]);
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
     const parsedQty = isQtyReadOnly ? editingItem!.quantity : Number(quantity);
 
-    if (!name.trim() || !category.trim() || !brand.trim()) {
-      return setError("Name, category, and brand are required.");
+    if (!name.trim() || !category.trim()) {
+      return setError("Name and category are required.");
     }
     const minQty = editingItem ? 0 : 1;
     if (!Number.isInteger(parsedQty) || parsedQty < minQty || parsedQty > 10000) {
@@ -54,9 +55,8 @@ export function ItemForm({
     }
 
     const basePayload = {
-      name: name.trim(),
-      category: category.trim(),
-      brand: brand.trim(),
+      name: capFirst(name),
+      category: capFirst(category),
     };
 
     setSaving(true);
@@ -80,9 +80,10 @@ export function ItemForm({
   }
 
   return (
-    <form
+    <SurfaceCard className="p-5">
+      <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm animate-fade-up"
+      className="space-y-4"
     >
       <h2 className="text-base font-semibold text-slate-900">
         {editingItem ? `Edit Item #${editingItem.id}` : "Add New Item"}
@@ -118,22 +119,6 @@ export function ItemForm({
           </datalist>
         </Field>
 
-        <Field label="Brand" htmlFor="item-brand">
-          <input
-            id="item-brand"
-            list="brand-options"
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-            placeholder="Select or type new..."
-            className={inputClass}
-          />
-          <datalist id="brand-options">
-            {brandSuggestions.map((b) => (
-              <option key={b} value={b} />
-            ))}
-          </datalist>
-        </Field>
-
         <Field label="Quantity" htmlFor="item-qty">
           <input
             id="item-qty"
@@ -148,21 +133,10 @@ export function ItemForm({
       </div>
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-[#0F3D3E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0A2E2F] disabled:opacity-50"
-        >
-          {saving ? "Saving..." : editingItem ? "Save Changes" : "Create Item"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          Cancel
-        </button>
+        <Button type="submit" variant="primary" disabled={saving}>{saving ? "Saving..." : editingItem ? "Save Changes" : "Create Item"}</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
-  );
+        </SurfaceCard>
+    );
 }
