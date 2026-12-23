@@ -27,7 +27,11 @@ export class StockLedgerController {
     @Body() dto: CreateStockLedgerDto,
     @Req() req: { user: AuthUser },
   ) {
-    return this.stockLedgerService.recordMovement(dto, req.user.userId);
+    return this.stockLedgerService.recordMovement(
+      dto,
+      req.user.userId,
+      req.user.role,
+    );
   }
 
   @Get()

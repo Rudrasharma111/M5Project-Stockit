@@ -1,5 +1,6 @@
 ﻿import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -21,10 +22,12 @@ export class StockLedgerService {
     private readonly ledgerRepo: Repository<StockLedgerEntry>,
   ) {}
 
-  async recordMovement(dto: CreateStockLedgerDto, userId: number) {
-    if (dto.type !== StockMovementType.OUT) {
-      throw new BadRequestException(
-        'Direct stock additions (IN) are disabled. Use Restock Board to receive stock.',
+  async recordMovement(dto: CreateStockLedgerDto, userId: number, role: string) {
+    const isStockIn = dto.type === StockMovementType.IN;
+
+    if (isStockIn && role !== 'admin' && role !== 'inventory_manager') {
+      throw new ForbiddenException(
+        'Only admin or inventory manager can add stock',
       );
     }
 
@@ -38,21 +41,22 @@ export class StockLedgerService {
         throw new NotFoundException(`Item with ID ${dto.itemId} not found`);
       }
 
-      if (item.quantity < dto.quantity) {
+      if (!isStockIn && item.quantity < dto.quantity) {
         throw new BadRequestException(
           `Insufficient stock for "${item.name}". Available: ${item.quantity}, requested: ${dto.quantity}`,
         );
       }
 
-      item.quantity -= dto.quantity;
+      item.quantity += isStockIn ? dto.quantity : -dto.quantity;
       await manager.save(Item, item);
 
       const entry = manager.create(StockLedgerEntry, {
         itemId: item.id,
         itemName: item.name,
-        type: StockMovementType.OUT,
+        type: dto.type,
         quantity: dto.quantity,
-        note: dto.note?.trim() || null,
+        // IN rows always carry a note, so FastAPI can protect this history on delete
+        note: dto.note?.trim() || (isStockIn ? 'Stock received' : null),
         performedBy: userId,
       });
 
