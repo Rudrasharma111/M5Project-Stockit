@@ -8,7 +8,7 @@ export default function StockLedgerPage() {
           Sell &amp; Ledger
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Sell or deduct outgoing stock (OUT) and track all incoming Restock
+          Sell or deduct outgoing stock (OUT) and track all incoming
           (IN) and outgoing (OUT) history in one place.
         </p>
       </div>

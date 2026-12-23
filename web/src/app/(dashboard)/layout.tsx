@@ -19,7 +19,7 @@ function getClientDateLabel(): string {
   });
 }
 
-// Protected shell for dashboard routes (/items, /restock-board, /sells, /users, /warehouse)
+// Protected shell for dashboard routes (/items, /stock-ledger, /users, /warehouse)
 export default function DashboardLayout({
   children,
 }: {
@@ -28,6 +28,13 @@ export default function DashboardLayout({
   const { token, role, logout } = useAuth();
   const router = useRouter();
   const isAuthenticated = Boolean(token);
+
+  // false on the server and during hydration, true right after
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   // Hydrate date only on the client to avoid SSR/client text mismatch
   const dateLabel = useSyncExternalStore(
@@ -43,8 +50,9 @@ export default function DashboardLayout({
     }
   }, [isAuthenticated, router]);
 
-  // Render nothing while router.replace("/login") takes over
-  if (!isAuthenticated) {
+  // The server cannot read localStorage, so the first client render must match its empty output.
+  // Also render nothing while router.replace("/login") takes over.
+  if (!isClient || !isAuthenticated) {
     return null;
   }
 

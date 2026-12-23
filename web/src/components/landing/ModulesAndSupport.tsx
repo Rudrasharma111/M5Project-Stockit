@@ -3,9 +3,10 @@ import Link from "next/link";
 export function ModulesAndSupport() {
   return (
     <>
-      {/* Core Modules */}
+      {/* Core Modules section: highlights the main daily-use features */}
       <section id="modules" className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          {/* Section header: eyebrow, title on the left, short summary on the right */}
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-xl">
               <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
@@ -20,9 +21,11 @@ export function ModulesAndSupport() {
             </p>
           </div>
 
+          {/* Responsive grid: 1 col mobile, 2 cols tablet, 4 cols desktop */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* Module 1: Product Inventory */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              {/* Teal icon container with inline cube SVG */}
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
@@ -49,6 +52,7 @@ export function ModulesAndSupport() {
 
             {/* Module 2: Sell & Ledger */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              {/* Teal icon container with inline bar-chart SVG */}
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
@@ -73,8 +77,9 @@ export function ModulesAndSupport() {
               </p>
             </div>
 
-            {/* Module 3: Restock Board */}
+            {/* Module 3: Inventory Location */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              {/* Teal icon container with inline map-pin SVG */}
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
@@ -84,21 +89,25 @@ export function ModulesAndSupport() {
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
-                  <rect x="4" y="5" width="4" height="14" rx="1" />
-                  <rect x="10" y="5" width="4" height="9" rx="1" />
-                  <rect x="16" y="5" width="4" height="12" rx="1" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"
+                  />
+                  <circle cx="12" cy="10" r="2.5" />
                 </svg>
               </div>
               <h3 className="text-base font-bold text-[#0F172A]">
-                Restock Board
+                Inventory Location
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                Request new stock and track incoming deliveries stage by stage.
+                View the warehouse location on a live Google map.
               </p>
             </div>
 
             {/* Module 4: Role-Based Workspace */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-200 hover:border-[#0F3D3E]/35 hover:shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)]">
+              {/* Teal icon container with inline lock SVG */}
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F3D3E] text-white">
                 <svg
                   className="h-5 w-5"
@@ -127,14 +136,16 @@ export function ModulesAndSupport() {
         </div>
       </section>
 
-      {/* Staff Support Banner */}
+      {/* Staff Support Banner: call-to-action card for login and access help */}
       <section id="support" className="bg-white pb-16 sm:pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-[#0F3D3E] p-8 text-white sm:p-12 lg:flex-row lg:items-center">
+            {/* Decorative translucent shape in the bottom-right corner */}
             <div
               className="pointer-events-none absolute -bottom-12 -right-10 h-56 w-56 rotate-12 rounded-3xl bg-white/[0.05]"
               aria-hidden="true"
             />
+            {/* Banner copy */}
             <div className="relative z-10 max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-widest text-white/65">
                 Staff Support
@@ -146,6 +157,7 @@ export function ModulesAndSupport() {
                 New staff can request access online. For password resets, approval status, or role changes, reach out to your Admin with your registered email.
               </p>
             </div>
+            {/* Action buttons linking to login and signup routes */}
             <div className="relative z-10 flex shrink-0 flex-wrap gap-3">
               <Link
                 href="/login"
@@ -167,10 +179,12 @@ export function ModulesAndSupport() {
   );
 }
 
+// Site footer with brand mark, copyright text, and anchor/navigation links
 export function HomeFooter() {
   return (
     <footer className="border-t border-[#E2E8F0] bg-[#F1F4F6]/40">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 sm:flex-row sm:px-8">
+        {/* Left side: Stockit isometric box logo and copyright notice */}
         <div className="flex items-center gap-2.5">
           <svg
             className="h-6 w-6"
@@ -192,6 +206,7 @@ export function HomeFooter() {
           </span>
         </div>
 
+        {/* Right side: quick in-page anchor links and login route */}
         <div className="flex items-center gap-6 text-xs font-medium text-[#64748B]">
           <a href="#features" className="transition-colors hover:text-[#0F3D3E]">
             Features

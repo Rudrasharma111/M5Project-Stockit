@@ -15,7 +15,7 @@ export function AuthVisualPanel() {
           Simple, reliable inventory control for your daily shift.
         </h2>
         <p className="text-sm leading-relaxed text-white/85">
-          Check live stock levels, record outgoing sales, and track incoming restock deliveries from one workspace.
+          Check live stock levels, record outgoing sales, and track incoming stock deliveries from one workspace.
         </p>
       </div>
     </aside>

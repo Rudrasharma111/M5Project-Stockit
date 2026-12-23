@@ -30,7 +30,7 @@ const gaId = (process.env.NEXT_PUBLIC_GA_ID ?? "").trim();
 
 export const metadata: Metadata = {
   title: "Stockit — Inventory Management",
-  description: "Minimalist inventory, ledger, restock Kanban, and warehouse workspace",
+  description: "Minimalist inventory, ledger, and warehouse workspace",
 };
 
 export default function RootLayout({

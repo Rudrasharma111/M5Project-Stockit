@@ -1,10 +1,12 @@
 export function AccessFlowSection() {
   return (
+    // Section container with subtle top/bottom borders and soft tinted background
     <section
       id="access-flow"
       className="border-y border-[#E2E8F0]/70 bg-[#F1F4F6]/55 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Section header: eyebrow label, title, and short intro */}
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
             Controlled Onboarding
@@ -19,11 +21,14 @@ export function AccessFlowSection() {
           </p>
         </div>
 
+        {/* Three-column onboarding steps grid (stacks on mobile, 3 columns from md+) */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
-          {/* Step 1 */}
+          {/* Step 1: Account creation / request */}
           <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
+            {/* Top row: icon container and step badge */}
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
+                {/* User-plus icon (inline SVG) */}
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -58,10 +63,12 @@ export function AccessFlowSection() {
             </p>
           </div>
 
-          {/* Step 2 */}
+          {/* Step 2: Admin review and role assignment */}
           <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
+            {/* Top row: amber clock icon container and step badge */}
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#FEF3C7] text-amber-700">
+                {/* Clock icon representing pending approval */}
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -100,10 +107,15 @@ export function AccessFlowSection() {
             </p>
           </div>
 
-          {/* Step 3 */}
+
+          
+
+          {/* Step 3: Post-approval workspace access */}
           <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
+            {/* Top row: shield-check icon container and step badge */}
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
+                {/* Shield with checkmark icon representing verified access */}
                 <svg
                   className="h-5 w-5"
                   fill="none"
@@ -133,7 +145,7 @@ export function AccessFlowSection() {
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
               Once approved, sign in to access Product Inventory, the Sell &amp;
-              Ledger, and the Restock Board based on your assigned role.
+              Ledger, and Inventory Location based on your assigned role.
             </p>
           </div>
         </div>

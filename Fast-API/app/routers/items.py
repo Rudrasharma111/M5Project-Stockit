@@ -128,10 +128,12 @@ def delete_item(item_id: int, db: Session = Depends(get_db)):
     item = _get_item_or_404(item_id, db)
 
     ledger = db.query(StockLedger).filter_by(item_id=item_id)
-    has_restock = db.query(RestockOrder.id).filter_by(item_id=item_id).first()
-    has_extra_ledger = any(row.type != "IN" for row in ledger)
-    if has_restock or has_extra_ledger:
-        raise HTTPException(409, "This item has stock or restock history and cannot be deleted")
+    # Old order rows still reference items through a database foreign key
+    has_old_orders = db.query(RestockOrder.id).filter_by(item_id=item_id).first()
+    # Sales are OUT rows; received stock is an IN row with a note
+    has_history = any(row.type != "IN" or row.note is not None for row in ledger)
+    if has_old_orders or has_history:
+        raise HTTPException(409, "This item has stock history and cannot be deleted")
 
     ledger.delete()
     db.delete(item)

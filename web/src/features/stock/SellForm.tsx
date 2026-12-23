@@ -117,7 +117,7 @@ export function SellForm({
             type="text"
             value={selectedItem ? String(selectedItem.quantity) : ""}
             disabled
-            placeholder="â€”"
+            placeholder="--"
             className={`${inputClass} bg-slate-50 text-slate-600 cursor-not-allowed`}
           />
         </Field>

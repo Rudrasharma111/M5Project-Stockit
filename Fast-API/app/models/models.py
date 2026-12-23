@@ -29,8 +29,10 @@ class StockLedger(Base):
     type = Column(String(10), nullable=False)
     quantity = Column(Integer, nullable=False)
     performed_by = Column(Integer, nullable=False)
+    note = Column(String(255))
 
 
+# Legacy table from the old migration. Only used to guard item deletion.
 class RestockOrder(Base):
     __tablename__ = "restock_orders"
     id = Column(Integer, primary_key=True)
