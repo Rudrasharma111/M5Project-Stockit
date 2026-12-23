@@ -313,3 +313,7 @@ cd web;       npx tsc --noEmit; npm run lint; npm run build
 - **`429 Too Many Requests` on login** — auth routes allow 10 requests per minute per IP; wait a minute.
 - **Map shows a key or billing error** — enable the Maps JavaScript API and billing in Google Cloud, and allow `http://localhost:3000/*` for the key.
 - **Forgot admin password** — change `ADMIN_PASSWORD` in `Fast-API/.env` and restart FastAPI.
+### Recent Updates (`refactor/remove-restock`)
+- Removed the `restock-orders` module from `Nest-API` and added the `DropRestockOrders` migration (`1797658466613-DropRestockOrders.ts`).
+- Removed the `restock-board` page and `restock-orders` feature files/types from `web`.
+- Updated `UsersTable` with role badges, per-row role selection dropdowns, `admin` account protection, and save loading states.
