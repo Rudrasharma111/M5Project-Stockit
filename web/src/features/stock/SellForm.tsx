@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Field, inputClass } from "@/components/ui/Field";
-import { createStockLedgerEntryApi } from "@/features/stock-ledger/stockLedgerApi";
+import { createStockLedgerEntryApi } from "@/features/stock/StockLedgerApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 import { StockLedgerEntry } from "@/types/stock-ledger.types";
@@ -45,8 +45,13 @@ export function SellForm({
         quantity: parsedQty,
       });
       onRecorded(res.entry, res.updatedQuantity);
-      window.gtag?.("event", "stock_out_recorded", { itemId: parsedId, quantity: parsedQty });
-      setSuccess(`Recorded -${parsedQty} units. Remaining stock: ${res.updatedQuantity}.`);
+      window.gtag?.("event", "stock_out_recorded", {
+        itemId: parsedId,
+        quantity: parsedQty,
+      });
+      setSuccess(
+        `Recorded -${parsedQty} units. Remaining stock: ${res.updatedQuantity}.`,
+      );
       setQuantity("1");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to record stock movement"));
@@ -61,7 +66,9 @@ export function SellForm({
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
     >
       <div>
-        <h2 className="text-base font-semibold text-slate-900">Record Stock Out</h2>
+        <h2 className="text-base font-semibold text-slate-900">
+          Record Stock Out
+        </h2>
         <p className="text-xs text-slate-500">
           Record outgoing stock and update inventory levels instantly.
         </p>
@@ -81,7 +88,11 @@ export function SellForm({
             <option value="">Select item...</option>
             {items.map((item) => {
               return (
-                <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
+                <option
+                  key={item.id}
+                  value={item.id}
+                  disabled={item.quantity <= 0}
+                >
                   {item.name}
                 </option>
               );
@@ -123,7 +134,9 @@ export function SellForm({
         </Field>
       </div>
 
-      <Button type="submit" disabled={submitting}>{submitting ? "Recording..." : "Record Stock Out"}</Button>
+      <Button type="submit" disabled={submitting}>
+        {submitting ? "Recording..." : "Record Stock Out"}
+      </Button>
     </form>
   );
 }

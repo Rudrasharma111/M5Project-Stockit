@@ -1,50 +1,57 @@
-﻿"use client";
+﻿"use client"; // Needed for React state, router navigation, and window.gtag in Next.js App Router
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/features/auth/AuthContext";
 
+// Signup page supporting email/password registration and Google Sign-In
 export default function SignupPage() {
   const router = useRouter();
   const { signup, googleLogin } = useAuth();
 
+  // Controlled form inputs and request feedback state
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // Shared helper to handle auth loading, errors, analytics, and redirect
+  async function runAuth(
+    action: () => Promise<void>,
+    eventName: "signup" | "login",
+    method: "password" | "google",
+    fallbackError: string
+  ) {
     setError("");
     setLoading(true);
-
     try {
-      await signup({ name: name.trim(), email: email.trim(), password });
-      window.gtag?.("event", "signup", { method: "password" });
+      await action();
+      window.gtag?.("event", eventName, { method }); // Track signup/login method if GA4 is loaded
       router.push("/items");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Signup failed");
+      setError(err instanceof Error ? err.message : fallbackError);
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleGoogle(idToken: string) {
-    setError("");
-    setLoading(true);
+  // Handle email/password signup form submit without page reload
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+    e.preventDefault();
+    void runAuth(
+      () => signup({ name: name.trim(), email: email.trim(), password }),
+      "signup",
+      "password",
+      "Signup failed"
+    );
+  }
 
-    try {
-      await googleLogin(idToken, true);
-      window.gtag?.("event", "login", { method: "google" });
-      router.push("/items");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Google signup failed");
-    } finally {
-      setLoading(false);
-    }
+  // Handle Google ID token callback from GoogleSignInButton
+  function handleGoogle(idToken: string) {
+    void runAuth(() => googleLogin(idToken), "login", "google", "Google signup failed");
   }
 
   return (
@@ -52,6 +59,7 @@ export default function SignupPage() {
       <h1 className="text-2xl font-bold text-[#0F172A]">Create Account</h1>
       <p className="mt-1 text-sm text-[#64748B]">Request access (admin assigns your role).</p>
 
+      {/* Email and password signup form */}
       <form onSubmit={handleSubmit} className="mt-5 space-y-3">
         <input
           type="text"
@@ -79,7 +87,10 @@ export default function SignupPage() {
           placeholder="Password (min 8 chars)"
           className="w-full rounded-xl bg-[#F1F4F6] px-4 py-3 text-sm"
         />
+
+        {/* Show API or validation error message when present */}
         {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+
         <button
           type="submit"
           disabled={loading}
@@ -90,6 +101,8 @@ export default function SignupPage() {
       </form>
 
       <div className="my-4 border-t border-slate-200" />
+
+      {/* Google Sign-In option */}
       <GoogleSignInButton onCredential={handleGoogle} disabled={loading} />
 
       <p className="mt-5 text-center text-xs text-[#64748B]">
@@ -101,4 +114,3 @@ export default function SignupPage() {
     </div>
   );
 }
-

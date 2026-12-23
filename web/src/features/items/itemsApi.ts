@@ -1,18 +1,10 @@
 import { apiClient } from "@/lib/apiClient";
 import { Item, ItemPage, ItemPayload } from "@/types/item.types";
 
-export type ItemSort =
-  | "id_asc"
-  | "id_desc"
-  | "name_asc"
-  | "name_desc"
-  | "qty_asc"
-  | "qty_desc";
 
 export interface ItemListParams {
   search?: string;
   category?: string;
-  sort?: ItemSort;
 }
 
 export function getItemsApi(page = 1, limit = 10, params?: ItemListParams) {
@@ -22,7 +14,6 @@ export function getItemsApi(page = 1, limit = 10, params?: ItemListParams) {
   });
   if (params?.search?.trim()) qs.set("search", params.search.trim());
   if (params?.category?.trim()) qs.set("category", params.category.trim());
-  if (params?.sort) qs.set("sort", params.sort);
   return apiClient<ItemPage>(`/items?${qs.toString()}`);
 }
 

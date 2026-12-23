@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { getItemsApi } from "@/features/items/itemsApi";
-import { LedgerTable } from "@/features/stock-ledger/LedgerTable";
-import { SellForm } from "@/features/stock-ledger/SellForm";
-import { getStockLedgerApi } from "@/features/stock-ledger/stockLedgerApi";
+import { LedgerTable } from "@/features/stock/LedgerTable";
+import { SellForm } from "@/features/stock/SellForm";
+import { getStockLedgerApi } from "@/features/stock/StockLedgerApi";
 import { getUsersApi } from "@/features/users/usersApi";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
@@ -37,7 +37,8 @@ export function StockLedgerPanel() {
         setUserNames(map);
       })
       .catch((err) => {
-        if (active) setError(getErrorMessage(err, "Failed to load stock ledger"));
+        if (active)
+          setError(getErrorMessage(err, "Failed to load stock ledger"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -51,7 +52,9 @@ export function StockLedgerPanel() {
     setEntries((prev) => [entry, ...prev]);
     setItems((prev) =>
       prev.map((item) =>
-        item.id === entry.itemId ? { ...item, quantity: updatedQuantity } : item,
+        item.id === entry.itemId
+          ? { ...item, quantity: updatedQuantity }
+          : item,
       ),
     );
   }
