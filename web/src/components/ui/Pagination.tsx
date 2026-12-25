@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 
 interface PaginationProps {
   currentPage: number;
-  totalPages: number;
+  totalPages?: number;
   onPageChange: (page: number) => void;
 }
 
@@ -13,10 +13,13 @@ export function Pagination({
   totalPages,
   onPageChange,
 }: PaginationProps) {
+  const hasTotal = totalPages !== undefined;
+  const isLast = hasTotal ? currentPage >= totalPages : false;
+
   return (
     <div className="flex items-center justify-between text-sm text-slate-600">
       <span>
-        Page {currentPage} of {totalPages}
+        {hasTotal ? `Page ${currentPage} of ${totalPages}` : `Page ${currentPage}`}
       </span>
       <div className="flex gap-2">
         <Button
@@ -30,8 +33,10 @@ export function Pagination({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-          disabled={currentPage >= totalPages}
+          onClick={() =>
+            onPageChange(hasTotal ? Math.min(totalPages, currentPage + 1) : currentPage + 1)
+          }
+          disabled={isLast}
         >
           Next
         </Button>

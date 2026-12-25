@@ -12,7 +12,7 @@ export function ModulesAndSupport() {
               <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
                 Core Modules
               </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+              <h2 className="mt-2 text-9xl font-bold tracking-tight text-[#0F172A] sm:text-9xl">
                 What You Use Daily
               </h2>
             </div>

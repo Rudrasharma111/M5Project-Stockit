@@ -11,7 +11,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { signup, googleLogin } = useAuth();
 
-  // Controlled form inputs and request feedback state
+  // Controlled form inputs and request 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

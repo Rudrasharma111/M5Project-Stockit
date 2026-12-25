@@ -1,12 +1,9 @@
 import { Pagination } from "@/components/ui/Pagination";
 import { Item } from "@/types/item.types";
 
-// Props contract for the items table component
 interface ItemsListProps {
   items: Item[];
   page: number;
-  limit: number;
-  total: number;
   canEdit: boolean;
   canDelete: boolean;
   deletingId: number | null;
@@ -15,12 +12,10 @@ interface ItemsListProps {
   onDelete: (item: Item) => void;
 }
 
-// Renders the paginated inventory table with low-stock badges and role-based actions
+// Renders the inventory table with low-stock badges and role-based actions
 export function ItemsList({
   items,
   page,
-  limit,
-  total,
   canEdit,
   canDelete,
   deletingId,
@@ -28,19 +23,14 @@ export function ItemsList({
   onEdit,
   onDelete,
 }: ItemsListProps) {
-  // Ensure at least 1 page even when total items is 0
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  // Show the Actions column only if the user has edit or delete permission
   const showActions = canEdit || canDelete;
 
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
       {items.length === 0 ? (
-        // Empty state when no items match the current page/filters
         <p className="p-8 text-center text-sm text-slate-500">No items found.</p>
       ) : (
         <table className="w-full text-left text-sm">
-          {/* Table headers */}
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
             <tr>
               <th className="px-5 py-3">ID</th>
@@ -51,7 +41,6 @@ export function ItemsList({
             </tr>
           </thead>
 
-          {/* Table rows */}
           <tbody className="divide-y divide-slate-100">
             {items.map((item) => {
               const isLowStock = item.quantity <= 5;
@@ -65,7 +54,6 @@ export function ItemsList({
                   <td className="px-5 py-3 font-medium text-slate-900">{item.name}</td>
                   <td className="px-5 py-3 text-slate-600">{item.category}</td>
 
-                  {/* Stock count pill; highlights low stock in red */}
                   <td className="px-5 py-3 text-right tabular-nums">
                     <span
                       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -78,7 +66,6 @@ export function ItemsList({
                     </span>
                   </td>
 
-                  {/* Role-based Edit / Delete controls */}
                   {showActions && (
                     <td className="space-x-2 whitespace-nowrap px-5 py-3 text-right">
                       {canEdit && (
@@ -109,12 +96,7 @@ export function ItemsList({
         </table>
       )}
 
-      {/* Bottom pagination bar */}
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-      />
+      <Pagination currentPage={page} onPageChange={onPageChange} />
     </div>
   );
 }

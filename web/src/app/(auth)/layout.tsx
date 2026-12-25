@@ -7,9 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <section className="flex flex-col px-6 py-6 sm:px-12 lg:px-16">
         <Link href="/" className="group inline-flex w-fit items-center gap-2.5">
           <img
-            src="/favicon.ico"
-            alt="Stockit"
-            className="h-8 w-8 rounded-lg object-contain transition-transform group-hover:scale-105"
+            src="/favicon.ico"alt="Stockit"className="h-8 w-8 rounded-lg object-contain transition-transform group-hover:scale-105"
           />
           <span className="text-xl font-extrabold tracking-tight text-[#0F172A]">
             Stockit

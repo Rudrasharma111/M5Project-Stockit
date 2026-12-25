@@ -13,17 +13,21 @@ export function HomeNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-        {/* Brand mark and wordmark; scrolls back to top */}
+        {/* Brand mark using favicon; scrolls back to top */}
         <a href="#top" className="flex shrink-0 items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F3D3E] text-sm font-extrabold text-[#F59E0B]">
-            S
-          </span>
+          <img
+            src="/favicon.ico"
+            alt="Stockit logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-lg object-contain"
+          />
           <span className="text-xl font-extrabold tracking-tight text-slate-900">
             Stockit
           </span>
         </a>
 
-        {/* Section anchor links (hidden on mobile, visible on md+) */}
+        {/* Section anchor links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"

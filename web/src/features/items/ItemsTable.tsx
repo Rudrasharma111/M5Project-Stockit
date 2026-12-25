@@ -12,38 +12,38 @@ import { ItemsList } from "@/features/items/ItemsList";
 import { getErrorMessage } from "@/lib/format";
 import { Item } from "@/types/item.types";
 
+// Items fetched per page from FastAPI (:8000)
 const PAGE_LIMIT = 10;
 
+// Container component for items CRUD, search, pagination, and role-based UI
 export function ItemsTable() {
   const { role } = useAuth();
 
-  // Permissions
+  // Role permissions (staff can edit details, not quantity or delete)
   const canEdit = role === "admin" || role === "inventory_manager" || role === "staff";
   const canEditQuantity = role === "admin" || role === "inventory_manager";
   const canDelete = role === "admin" || role === "inventory_manager";
 
-  // Data
+  // Paginated items list and query state
   const [items, setItems] = useState<Item[]>([]);
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
 
-  // UI Status
+  // Loading and feedback alerts
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Form & Delete
+  // Add/edit form and active delete row tracking
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // 1. Load items from backend
+  // Fetch current page/search results from backend
   async function loadItems() {
     try {
-      const data = await getItemsApi(page, PAGE_LIMIT, { search });
+      const data = await getItemsApi(page, PAGE_LIMIT, search);
       setItems(data.items);
-      setTotal(data.total);
       setError(null);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load items"));
@@ -52,12 +52,12 @@ export function ItemsTable() {
     }
   }
 
-  // Run whenever page or search changes
+  // Reload items whenever page or search changes
   useEffect(() => {
     loadItems();
   }, [page, search]);
 
-  // 2. Delete an item
+  // Confirm and delete an item, then refresh the list
   async function handleDelete(item: Item) {
     if (!window.confirm(`Delete "${item.name}"?`)) return;
 
@@ -68,7 +68,7 @@ export function ItemsTable() {
     try {
       await deleteItemApi(item.id);
       setSuccess(`Deleted "${item.name}".`);
-      loadItems(); // Reload list directly
+      loadItems();
     } catch (err) {
       setError(getErrorMessage(err, "Failed to delete item"));
     } finally {
@@ -76,17 +76,19 @@ export function ItemsTable() {
     }
   }
 
-  // 3. Helper actions
+  // Reset form visibility and editing target
   function closeForm() {
     setShowForm(false);
     setEditingItem(null);
   }
 
+  // Reset to page 1 on new search so results aren't out of range
   function handleSearchChange(value: string) {
     setSearch(value);
     setPage(1);
   }
 
+  // Toggle the "Add Item" form (clears any active edit item)
   function handleToggleAddForm() {
     setEditingItem(null);
     setShowForm(!showForm);
@@ -94,7 +96,7 @@ export function ItemsTable() {
 
   return (
     <div className="animate-fade-up space-y-4">
-      {/* Search + Add Button */}
+      {/* Search bar and add-item toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           type="search"
@@ -110,27 +112,26 @@ export function ItemsTable() {
         )}
       </div>
 
-      {/* Alerts */}
+      {/* Error and success banners */}
       <Alert kind="error" message={error} />
       <Alert kind="success" message={success} />
 
-      {/* Add / Edit Form */}
+      {/* Inline add/edit form (key forces clean state reset per item) */}
       {canEdit && showForm && (
         <ItemForm
           key={editingItem?.id ?? "new"}
-          existingItems={items}
           editingItem={editingItem}
           canEditQuantity={canEditQuantity}
           onCancel={closeForm}
           onSaved={(msg) => {
             closeForm();
             setSuccess(msg);
-            loadItems(); // Reload list directly
+            loadItems();
           }}
         />
       )}
 
-      {/* Table or Loading */}
+      {/* Initial loading skeleton or items table */}
       {loading ? (
         <SurfaceCard className="animate-pulse p-8 text-center text-sm text-slate-500">
           Loading items...
@@ -139,8 +140,6 @@ export function ItemsTable() {
         <ItemsList
           items={items}
           page={page}
-          limit={PAGE_LIMIT}
-          total={total}
           canEdit={canEdit}
           canDelete={canDelete}
           deletingId={deletingId}

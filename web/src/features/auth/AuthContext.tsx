@@ -1,10 +1,9 @@
-"use client"; // Browser-side React hooks and localStorage require this Next.js client directive
+"use client";
 
 import { createContext, useContext, useState } from "react";
 import { AuthResponse, LoginPayload, SignupPayload, UserRole } from "@/types/auth.types";
 import { googleLoginApi, loginApi, signupApi } from "./authApi";
 
-// Shape of the authentication state and actions exposed to the app
 interface AuthContextType {
   token: string | null;
   role: UserRole | null;
@@ -14,52 +13,50 @@ interface AuthContextType {
   logout: () => void;
 }
 
-// Global auth context instance; null catches usage outside AuthProvider
 const AuthContext = createContext<AuthContextType | null>(null);
 
-// Read persisted session from localStorage safely (returns null pair during SSR)
-function readSavedAuth(): { token: string | null; role: UserRole | null } {
-  if (typeof window === "undefined") return { token: null, role: null };
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role") as UserRole | null;
-  return token && token !== "undefined" && role ? { token, role } : { token: null, role: null };
-}
-
-// Wraps app components and provides auth state + actions
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Lazy initializer hydrates auth state on first client render without a useEffect
-  const [auth, setAuth] = useState(readSavedAuth);
+  // 1. Hydrate initial auth state from localStorage on first client render
+  const [auth, setAuth] = useState<{ token: string | null; role: UserRole | null }>(() => {
+    if (typeof window === "undefined") return { token: null, role: null };
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role") as UserRole | null;
+    return token && token !== "undefined" && role ? { token, role } : { token: null, role: null };
+  });
 
-  // Persist token and role in localStorage and sync React state
+  // 2. Persist token and role in localStorage and sync React state
   function saveSession(data: AuthResponse) {
     localStorage.setItem("token", data.access_token);
     localStorage.setItem("role", data.role);
     setAuth({ token: data.access_token, role: data.role });
   }
 
-  // Email/password login
+  // 3. Authenticate with email/password against FastAPI and save the session
   async function login(payload: LoginPayload) {
-    saveSession(await loginApi(payload));
+    const data = await loginApi(payload);
+    saveSession(data);
   }
 
-  // Google Sign-In using ID token
+  // 4. Authenticate with a Google ID token and save the session
   async function googleLogin(idToken: string) {
-    saveSession(await googleLoginApi({ id_token: idToken }));
+    const data = await googleLoginApi({ id_token: idToken });
+    saveSession(data);
   }
 
-  // Register a new user and immediately sign them in
+  // 5. Register a new account first, then sign in with the same credentials
   async function signup(payload: SignupPayload) {
     await signupApi(payload);
     await login({ email: payload.email, password: payload.password });
   }
 
-  // Clear persisted credentials and reset auth state
+  // 6. Clear stored credentials and reset auth state
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     setAuth({ token: null, role: null });
   }
 
+  // 7. Provide auth state and actions to descendant pages and components
   return (
     <AuthContext.Provider value={{ ...auth, login, googleLogin, signup, logout }}>
       {children}
@@ -67,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Hook for components to consume auth context with a clear guard error
+// 8. Consume AuthContext and fail fast if used outside AuthProvider
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside AuthProvider");

@@ -5,9 +5,10 @@ import {
   StockLedgerEntry,
 } from "@/types/stock-ledger.types";
 
-export function getStockLedgerApi(itemId?: number) {
-  const query = itemId !== undefined ? `?itemId=${itemId}` : "";
-  return nestApiClient<StockLedgerEntry[]>(`/stock-ledger${query}`);
+export function getStockLedgerApi() {
+  return nestApiClient<StockLedgerEntry[]>("/stock-ledger", {
+    method: "GET",
+  });
 }
 
 export function createStockLedgerEntryApi(payload: CreateStockLedgerPayload) {

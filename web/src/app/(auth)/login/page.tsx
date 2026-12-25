@@ -23,7 +23,6 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await action();
-      window.gtag?.("event", "login", { method }); // Track login method if GA4 is loaded
       router.push("/items");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -45,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-[380px]">
-      <h1 className="text-2xl font-bold text-[#0F172A]">Welcome Back!</h1>
+      <h1 className="text-4xl font-bold text-[#0F172A]">Welcome Back!</h1>
       <p className="mt-1 text-sm text-[#64748B]">Please enter log in details below</p>
 
       {/* Email and password login form */}

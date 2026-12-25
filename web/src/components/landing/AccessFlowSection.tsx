@@ -11,7 +11,7 @@ export function AccessFlowSection() {
           <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
             Controlled Onboarding
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-8xl">
             How to Get Started
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
@@ -21,10 +21,10 @@ export function AccessFlowSection() {
           </p>
         </div>
 
-        {/* Three-column onboarding steps grid (stacks on mobile, 3 columns from md+) */}
+        {/* Three-column onboarding steps grid  */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
           {/* Step 1: Account creation / request */}
-          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
+          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/90 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
             {/* Top row: icon container and step badge */}
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0F3D3E]/15 bg-[#E6F0F3] text-[#0F3D3E]">
@@ -64,7 +64,7 @@ export function AccessFlowSection() {
           </div>
 
           {/* Step 2: Admin review and role assignment */}
-          <div className="animate-fade-up flex flex-col rounded-2xl border border-[#D99B52]/70 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
+          <div className="animate-fade-up flex flex-col rounded-9xl border border-[#D99B52]/90 bg-white p-7 shadow-[0_10px_35px_-5px_rgba(217,155,82,0.28)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D99B52] hover:shadow-[0_16px_45px_-5px_rgba(217,155,82,0.48)] motion-reduce:animate-none">
             {/* Top row: amber clock icon container and step badge */}
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#FEF3C7] text-amber-700">
