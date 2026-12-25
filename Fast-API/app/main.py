@@ -8,6 +8,7 @@ from app.models.models import User
 from app.routers import auth, items, users
 
 
+# Creates the admin, or resets its password and role, on every start
 def create_admin():
     if not (ADMIN_EMAIL and ADMIN_PASSWORD):
         return

@@ -31,13 +31,16 @@ def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    # Step 1: a token must be sent
     if credentials is None:
         raise HTTPException(401, "Not authenticated")
+    # Step 2: check signature and expiry, then load the user
     try:
         claims = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM], options={"require": ["exp", "sub"]})
         user = db.get(User, int(claims["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(401, "Invalid or expired token")
+    # Step 3: the user must exist and be approved
     if user is None:
         raise HTTPException(401, "User no longer exists")
     if user.role == "pending":
@@ -45,16 +48,16 @@ def get_current_user(
     return user
 
 
-def require_admin(user: User = Depends(get_current_user)) -> User:
-    if user.role != "admin":
-        raise HTTPException(403, "Your role is not allowed to do this")
-    return user
+# Allow only the given roles, for example require_roles("admin")
+def require_roles(*roles: str):
+    def check(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(403, "Your role is not allowed to do this")
+        return user
+    return check
 
-
-def require_admin_or_manager(user: User = Depends(get_current_user)) -> User:
-    if user.role not in ("admin", "inventory_manager"):
-        raise HTTPException(403, "Your role is not allowed to do this")
-    return user
+require_admin = require_roles("admin")
+require_admin_or_manager = require_roles("admin", "inventory_manager")
 
 
 def verify_google_token(token: str) -> dict:

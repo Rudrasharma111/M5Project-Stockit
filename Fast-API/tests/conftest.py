@@ -1,5 +1,4 @@
 import os
-
 os.environ["SECRET_KEY"] = "test-secret-key"
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 
