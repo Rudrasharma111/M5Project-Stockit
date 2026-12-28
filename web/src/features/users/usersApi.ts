@@ -1,21 +1,15 @@
-import { apiClient } from "@/lib/apiClient";
+import type { AssignableRole, ManagedUser } from "@/types/types";
+import { FASTAPI_URL, request } from "@/lib/client";
 
-export type AssignableRole = "inventory_manager" | "staff" | "pending";
-
-export interface ManagedUser {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-}
-
+// Get all users
 export function getUsersApi() {
-  return apiClient<ManagedUser[]>("/users");
+  return request<ManagedUser[]>(FASTAPI_URL, "/users");
 }
 
-export function updateUserRoleApi(userId: number, role: AssignableRole) {
-  return apiClient<ManagedUser>(`/users/${userId}/role`, {
+// Change one user's role
+export function updateUserRoleApi(id: number, role: AssignableRole) {
+  return request<ManagedUser>(FASTAPI_URL, `/users/${id}/role`, {
     method: "PATCH",
-    body: JSON.stringify({ role }),
+    body: JSON.stringify({ role: role }),
   });
 }

@@ -1,23 +1,24 @@
-import { apiClient } from "@/lib/apiClient";
-import {AuthResponse,GoogleLoginPayload,LoginPayload,SignupPayload, User,} from "@/types/auth.types";
+// Login and signup calls. FastAPI (:8000) /auth.
+import type { AuthResponse, GoogleLoginPayload, LoginPayload, SignupPayload, User } from "@/types/types";
+import { FASTAPI_URL, request } from "@/lib/client";
 
-export function loginApi(payload: LoginPayload) {
-  return apiClient<AuthResponse>("/auth/login", {
+export function loginApi(data: LoginPayload) {
+  return request<AuthResponse>(FASTAPI_URL, "/auth/login", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(data),
   });
 }
 
-export function signupApi(payload: SignupPayload) {
-  return apiClient<User>("/auth/signup", {
+export function signupApi(data: SignupPayload) {
+  return request<User>(FASTAPI_URL, "/auth/signup", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(data),
   });
 }
 
-export function googleLoginApi(payload: GoogleLoginPayload) {
-  return apiClient<AuthResponse>("/auth/google", {
+export function googleLoginApi(data: GoogleLoginPayload) {
+  return request<AuthResponse>(FASTAPI_URL, "/auth/google", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(data),
   });
 }

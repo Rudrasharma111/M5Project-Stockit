@@ -1,6 +1,21 @@
-import { UsersPageClient } from "@/features/users/UsersPageClient";
+// /users page: admin only.
+// UI comes from UsersTable (:8000 /users).
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/AuthContext";
+import { UsersTable } from "@/features/users/UsersTable";
 
 export default function UsersPage() {
+  // ===== ROLE CHECK =====
+  const router = useRouter();
+  const { role } = useAuth();
+  useEffect(() => {
+    if (role && role !== "admin") router.replace("/items");
+  }, [role, router]);
+
+  // ===== UI =====
   return (
     <>
       <div>
@@ -8,7 +23,7 @@ export default function UsersPage() {
           users
         </h1>
       </div>
-      <UsersPageClient />
+      {role === "admin" && <UsersTable />}
     </>
   );
 }

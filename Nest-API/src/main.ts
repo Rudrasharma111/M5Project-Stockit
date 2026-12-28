@@ -1,36 +1,20 @@
-import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create(AppModule);
 
-  const corsOrigins = (
-    process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000'
-  )
-    .split(',')
-    .map((o) => o.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
+  // Step 1: read allowed origins and clean them like FastAPI does (no spaces, no last "/")
+  const setting = process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000';
+  const origins = setting.split(',').map((origin) => origin.trim().replace(/\/+$/, ''));
+  app.enableCors({ origin: origins });
 
-  app.enableCors({
-    origin: corsOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'Accept'],
-  });
+  // Step 2: check every request body against its DTO; unknown fields give 400
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  const port = Number(process.env.PORT) || 4000;
-  app.disable('x-powered-by');
-  await app.listen(port);
-  console.log(`NestJS Stockit API running on http://localhost:${port}`);
+  // Step 3: start the server
+  await app.listen(process.env.PORT || 4000);
 }
+
 void bootstrap();

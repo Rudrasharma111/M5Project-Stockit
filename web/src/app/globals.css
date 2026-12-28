@@ -7,8 +7,8 @@
   --color-brand-teal-hover: #0a2e2f;
   --color-brand-amber: #f59e0b;
   --color-brand-amber-soft: #fef3c7;
-  --animate-border-beam: borderBeam 3s linear infinite;
-  --animate-fade-up: stockitFadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-border-beam: borderBeam 1s linear infinite;
+  --animate-fade-up: stockitFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes borderBeam {

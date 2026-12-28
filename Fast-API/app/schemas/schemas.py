@@ -58,6 +58,7 @@ class RoleUpdate(BaseModel):
 
 
 class ItemIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=100)
     category: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=10000)

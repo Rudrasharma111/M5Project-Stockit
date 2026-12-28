@@ -1,15 +1,13 @@
-"use client"; // Router navigation and useAuth hook require a Next.js client component
+"use client"; 
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthContext";
 import { Button } from "@/components/ui/Button";
 
-// Shown when a user is authenticated but has not been assigned a role by an admin yet
 export function PendingApproval() {
   const router = useRouter();
   const { logout } = useAuth();
 
-  // Clear local auth state and replace history so Back does not return to this screen
   function handleBackToLogin() {
     logout();
     router.replace("/login");

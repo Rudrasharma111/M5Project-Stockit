@@ -56,7 +56,7 @@ export function HeroSection() {
                 className="absolute inset-[-1000%] animate-border-beam bg-[conic-gradient(from_90deg_at_50%_50%,#0F3D3E_0%,#2dd4bf_50%,#0F3D3E_100%)]"
               />
               {/* Inner solid teal button surface */}
-              <span className="relative inline-flex items-center justify-center rounded-[10px] bg-[#0F3D3E] px-6 py-3 text-sm font-semibold text-white transition group-hover:bg-[#0c3233]">
+              <span className="relative inline-flex items-center justify-center rounded-[10px] bg-sky-950 px-6 py-3 text-sm font-semibold text-white transition group-hover:bg-[#0c3233]">
                 Sign In to Dashboard
               </span>
             </Link>
@@ -76,7 +76,7 @@ export function HeroSection() {
           {/* Soft ambient glow behind the image; pointer-events-none prevents click blocking */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-[#0F3D3E]/25 via-transparent to-amber-400/25 blur-2xl"
+            className="pointer-events-none absolute -inset-3 rounded-2xl bg-gradient-to-tr from-[#0F3D3E]/90 via-transparent to-amber-400/90 blur-2xl"
           />
           {/* Aspect-locked container for Next.js fill image */}
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/60 bg-white shadow-2xl ring-1 ring-slate-900/5">

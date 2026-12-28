@@ -12,7 +12,7 @@ export function ModulesAndSupport() {
               <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
                 Core Modules
               </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+              <h2 className="mt-2 text-9xl font-bold tracking-tight text-[#0F172A] sm:text-9xl">
                 What You Use Daily
               </h2>
             </div>
@@ -193,10 +193,6 @@ export function HomeFooter() {
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            <path d="M18 4L30 10.5V23.5L18 30L6 23.5V10.5L18 4Z" fill="#0F3D3E" />
-            <path d="M18 4L30 10.5L18 17L6 10.5L18 4Z" fill="#D99B52" />
-            <path d="M18 17L30 10.5V23.5L18 30V17Z" fill="#B37733" />
-            <path d="M13 7.3L24 13.7L21.6 15L10.6 8.6L13 7.3Z" fill="#FBBF24" />
           </svg>
           <span className="text-sm font-extrabold tracking-tight text-[#0F172A]">
             Stockit

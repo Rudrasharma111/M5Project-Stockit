@@ -37,6 +37,7 @@ def signup(data: SignupRequest, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 def login(data: LoginRequest, db: Session = Depends(get_db)):
+    # Step 1: find the user  Step 2: check the password  Step 3: return a JWT
     user = find_user(db, data.email)
     if not user or not user.password_hash or not verify_password(data.password, user.password_hash):
         raise HTTPException(401, "Wrong email or password")
@@ -45,7 +46,17 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 
 @router.post("/google", response_model=TokenResponse)
 def google_login(data: GoogleLoginRequest, db: Session = Depends(get_db)):
+    # Step 1: ask Google if the token is real
     info = verify_google_token(data.id_token)
     email = info["email"]
-    user = find_user(db, email) or create_user(db, info.get("name") or email.split("@")[0], email)
+
+    # Step 2: look for this email in our users table
+    user = find_user(db, email)
+
+    # Step 3: first Google login makes a "pending" account
+    if user is None:
+        name = info.get("name") or email.split("@")[0]
+        user = create_user(db, name[:100], email)  # the column holds 100 characters
+
+    # Step 4: send back our own JWT
     return _issue_token(user)

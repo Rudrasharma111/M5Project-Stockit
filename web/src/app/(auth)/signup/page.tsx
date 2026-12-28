@@ -1,4 +1,4 @@
-﻿"use client"; // Needed for React state, router navigation, and window.gtag in Next.js App Router
+﻿"use client"; 
 
 import Link from "next/link";
 import { useState, type SyntheticEvent } from "react";
@@ -11,7 +11,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { signup, googleLogin } = useAuth();
 
-  // Controlled form inputs and request feedback state
+  // Controlled form inputs and request 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

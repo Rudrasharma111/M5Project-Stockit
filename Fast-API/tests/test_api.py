@@ -97,3 +97,9 @@ def test_pending_user_and_history_delete_guard(client, admin_headers):
         db.add(StockLedger(item_id=item_id, item_name="Pen", type="OUT", quantity=1, performed_by=1))
         db.commit()
     assert client.delete(f"/items/{item_id}", headers=admin_headers).status_code == 409
+
+def test_blank_category_and_wildcard_search(client, admin_headers):
+    blank = {**ITEM, "category": "   "}
+    assert client.post("/items", json=blank, headers=admin_headers).status_code == 422
+    client.post("/items", json=ITEM, headers=admin_headers)
+    assert client.get("/items?search=%25", headers=admin_headers).json()["total"] == 0

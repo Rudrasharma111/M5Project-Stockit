@@ -1,63 +1,48 @@
-import {
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PassportStrategy } from '@nestjs/passport';
+import { AuthGuard, PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { DataSource } from 'typeorm';
 
-export interface JwtPayload {
-  exp?: number;
-  sub: string;
-  role: string;
-}
-
+// Logged-in user, available as req.user
 export interface AuthUser {
   userId: number;
   role: string;
 }
 
+// Use @UseGuards(JwtAuthGuard) to protect a route
+@Injectable()
+export class JwtAuthGuard extends AuthGuard('jwt') {}
+
+// Checks the token, then reads the user's role
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(
-    configService: ConfigService,
-    private readonly dataSource: DataSource,
-  ) {
-    const secret = configService.get<string>('SECRET_KEY');
-    if (!secret) {
-      throw new Error('SECRET_KEY is missing in Nest-API/.env');
-    }
-
+  constructor(config: ConfigService, private readonly dataSource: DataSource) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: secret,
+      secretOrKey: config.getOrThrow<string>('SECRET_KEY'),
       algorithms: ['HS256'],
     });
   }
 
-  async validate(payload: JwtPayload): Promise<AuthUser> {
-    const userId = Number(payload?.sub);
-    if (!Number.isInteger(userId) || userId <= 0 || !payload?.role) {
-      throw new UnauthorizedException('Invalid token payload');
+  // Runs only after the token is verified
+  async validate(payload: { sub: string; exp?: number }): Promise<AuthUser> {
+    // Step 1: the token must have an expiry time (FastAPI always sends one)
+    if (!payload.exp) throw new UnauthorizedException('Token has no expiry');
+
+    // Step 2: "sub" is the user id and must be a whole number
+    const userId = Number(payload.sub);
+    if (!Number.isInteger(userId) || userId < 1) {
+      throw new UnauthorizedException('Invalid token');
     }
 
-    const rows: Array<{ role: string }> = await this.dataSource.query(
-      'SELECT role FROM users WHERE id = $1 LIMIT 1',
-      [userId],
-    );
+    // Step 3: read the current role from the database, not from the token
+    const [user] = await this.dataSource.query('SELECT role FROM users WHERE id = $1', [userId]);
 
-    if (!rows.length) {
-      throw new UnauthorizedException('User no longer exists');
-    }
+    // Step 4: block deleted and pending users
+    if (!user) throw new UnauthorizedException('User no longer exists');
+    if (user.role === 'pending') throw new ForbiddenException('Account is pending admin approval');
 
-    const currentRole = rows[0].role;
-    if (currentRole === 'pending') {
-      throw new ForbiddenException('Account is pending admin approval');
-    }
-
-    return { userId, role: currentRole };
+    return { userId, role: user.role };
   }
 }

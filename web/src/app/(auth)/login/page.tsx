@@ -1,12 +1,10 @@
-﻿"use client"; // Needed for React state, router navigation, and window.gtag in Next.js App Router
-
+﻿"use client";
 import Link from "next/link";
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/features/auth/AuthContext";
 
-// Login page supporting email/password and Google Sign-In
 export default function LoginPage() {
   const router = useRouter();
   const { login, googleLogin } = useAuth();
@@ -17,13 +15,13 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+
   // Shared helper to handle auth loading, errors, analytics, and redirect
-  async function runAuth(action: () => Promise<void>, method: "password" | "google") {
+  async function runAuth(action: () => Promise<void>) {
     setError("");
     setLoading(true);
     try {
       await action();
-      window.gtag?.("event", "login", { method }); // Track login method if GA4 is loaded
       router.push("/items");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -35,17 +33,17 @@ export default function LoginPage() {
   // Handle email/password form submit without page reload
   function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    void runAuth(() => login({ email: email.trim(), password }), "password");
+    void runAuth(() => login({ email: email.trim(), password }));
   }
 
   // Handle Google ID token callback from GoogleSignInButton
   function handleGoogle(idToken: string) {
-    void runAuth(() => googleLogin(idToken), "google");
+    void runAuth(() => googleLogin(idToken));
   }
 
   return (
     <div className="w-full max-w-[380px]">
-      <h1 className="text-2xl font-bold text-[#0F172A]">Welcome Back!</h1>
+      <h1 className="text-4xl font-bold text-[#0F172A]">Welcome Back!</h1>
       <p className="mt-1 text-sm text-[#64748B]">Please enter log in details below</p>
 
       {/* Email and password login form */}

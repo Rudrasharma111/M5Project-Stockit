@@ -1,94 +1,63 @@
-﻿import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+﻿import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { AuthUser } from '../auth/jwt.strategy';
 import { Item } from '../items/item.entity';
 import { CreateStockLedgerDto } from './create-stock-ledger.dto';
-import {
-  StockLedgerEntry,
-  StockMovementType,
-} from './stock-ledger.entity';
+import { StockLedgerEntry, StockMovementType } from './stock-ledger.entity';
 
 @Injectable()
 export class StockLedgerService {
   constructor(
-    private readonly dataSource: DataSource,
+    private readonly dataSource: DataSource, // for transactions
     @InjectRepository(StockLedgerEntry)
-    private readonly ledgerRepo: Repository<StockLedgerEntry>,
+    private readonly ledgerRepo: Repository<StockLedgerEntry>, // for reading history
   ) {}
 
-  async recordMovement(dto: CreateStockLedgerDto, userId: number, role: string) {
-    const isStockIn = dto.type === StockMovementType.IN;
-
-    if (isStockIn && role !== 'admin' && role !== 'inventory_manager') {
-      throw new ForbiddenException(
-        'Only admin or inventory manager can add stock',
-      );
+  // Sell an item (only OUT is allowed from the stock page)
+  async recordMovement(dto: CreateStockLedgerDto, userId: number) {
+    if (dto.type !== StockMovementType.OUT) {
+      throw new BadRequestException('Only stock OUT is allowed here');
     }
 
+    // Transaction: everything is saved, or nothing is saved
     return this.dataSource.transaction(async (manager) => {
       const item = await manager.findOne(Item, {
         where: { id: dto.itemId },
         lock: { mode: 'pessimistic_write' },
       });
+      if (!item) throw new NotFoundException('Item not found');
 
-      if (!item) {
-        throw new NotFoundException(`Item with ID ${dto.itemId} not found`);
+      // 2. Check the stock
+      if (dto.quantity > item.quantity) {
+        throw new BadRequestException(`Insufficient stock. Available: ${item.quantity}`);
       }
 
-      if (!isStockIn && item.quantity < dto.quantity) {
-        throw new BadRequestException(
-          `Insufficient stock for "${item.name}". Available: ${item.quantity}, requested: ${dto.quantity}`,
-        );
-      }
-
-      item.quantity += isStockIn ? dto.quantity : -dto.quantity;
+      // 3. Reduce the stock
+      item.quantity = item.quantity - dto.quantity;
       await manager.save(Item, item);
 
-      const entry = manager.create(StockLedgerEntry, {
+      // 4. Write one history row
+      const row = manager.create(StockLedgerEntry, {
         itemId: item.id,
         itemName: item.name,
         type: dto.type,
         quantity: dto.quantity,
-        // IN rows always carry a note, so FastAPI can protect this history on delete
-        note: dto.note?.trim() || (isStockIn ? 'Stock received' : null),
+        note: dto.note?.trim() || null,
         performedBy: userId,
       });
+      const entry = await manager.save(StockLedgerEntry, row);
 
-      const savedEntry = await manager.save(StockLedgerEntry, entry);
-
-      return {
-        entry: savedEntry,
-        updatedQuantity: item.quantity,
-      };
+      return { entry, updatedQuantity: item.quantity };
     });
   }
 
-  async findAll(
-    user: AuthUser,
-    itemId?: number,
-    limit = 100,
-  ): Promise<StockLedgerEntry[]> {
-    const safeLimit = Math.min(500, Math.max(1, limit || 100));
-    const where: FindOptionsWhere<StockLedgerEntry> = {};
+  // History, newest first. Staff see only their own rows
+  async findAll(user: AuthUser, itemId?: number, limit = 100) {
+    const where: { itemId?: number; performedBy?: number } = {};
+    if (itemId) where.itemId = itemId;
+    if (user.role === 'staff') where.performedBy = user.userId;
 
-    if (itemId) {
-      where.itemId = itemId;
-    }
-
-    if (user.role === 'staff') {
-      where.performedBy = user.userId;
-    }
-
-    return this.ledgerRepo.find({
-      where,
-      order: { createdAt: 'DESC', id: 'DESC' },
-      take: safeLimit,
-    });
+    return this.ledgerRepo.find({ where, order: { createdAt: 'DESC', id: 'DESC' }, take: limit });
   }
 }
