@@ -21,11 +21,7 @@ function formatRole(role: string | null | undefined): string {
 }
 
 // Protected layout for /items, /stock-ledger, /users, and /warehouse
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({children,}: {children: React.ReactNode;}) {
   const { token, role, logout } = useAuth();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -57,7 +53,8 @@ export default function DashboardLayout({
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200/70  text-slate-900">
+        <header className="sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-4 border-b border-slate-200/70 bg-white px-6 py-3 text-slate-900">
+          {" "}
           <div className="min-w-0 leading-tight">
             <h2 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
               Welcome back
@@ -66,7 +63,6 @@ export default function DashboardLayout({
               {roleLabel}
             </p>
           </div>
-
           <div className="flex shrink-0 items-center gap-3">
             <span className="rounded-md bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-800">
               {role === "admin" ? "Admin" : roleLabel}
@@ -75,9 +71,9 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-20 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
             >
-              <LogoutIcon className="h-4 w-4 text-slate-600" />
+              <LogoutIcon className="h-5 w-5 text-slate-600" />
               <span>Logout</span>
             </button>
           </div>

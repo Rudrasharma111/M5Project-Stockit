@@ -1,46 +1,35 @@
-﻿"use client";
-
+"use client";
+// Stock page: loads items (FastAPI :8000) and history (NestJS :4000).
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
-import { getItemsApi } from "@/features/items/itemsApi";
+import { getAllItemsApi } from "@/features/items/itemsApi";
 import { LedgerTable } from "@/features/stock/LedgerTable";
 import { SellForm } from "@/features/stock/SellForm";
-import { getStockLedgerApi } from "@/features/stock/StockLedgerApi";
 import { getErrorMessage } from "@/lib/format";
-import { Item } from "@/types/item.types";
-import { StockLedgerEntry } from "@/types/stock-ledger.types";
+import { Item, StockLedgerEntry } from "@/types/types";
+import { getStockLedgerApi } from "./stockLedgerApi";
 
 export function StockLedgerPanel() {
   const [items, setItems] = useState<Item[]>([]);
   const [entries, setEntries] = useState<StockLedgerEntry[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    Promise.all([getItemsApi(1, 100), getStockLedgerApi()])
-      .then(([itemPage, ledger]) => {
-        setItems(itemPage.items);
-        setEntries(ledger);
-      })
-      .catch((err) => setError(getErrorMessage(err, "Failed to load stock ledger")))
-      .finally(() => setLoading(false));
-  }, []);
-
-  function handleRecorded(entry: StockLedgerEntry, updatedQuantity: number) {
-    setEntries((prev) => [entry, ...prev]);
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === entry.itemId ? { ...item, quantity: updatedQuantity } : item,
-      ),
-    );
+  // Get fresh items and history from the server
+  function loadData() {
+    Promise.all([getAllItemsApi(), getStockLedgerApi()])
+      .then(([allItems, ledger]) => {setItems(allItems);setEntries(ledger);})
+      .catch((err) => setError(getErrorMessage(err, "Failed to load stock ledger")));
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Loading...</p>;
+  // Load once, when the page opens
+  useEffect(() => {
+    loadData();
+  }, []);
 
   return (
     <div className="space-y-6">
       <Alert kind="error" message={error} />
-      <SellForm items={items} onRecorded={handleRecorded} />
+      <SellForm items={items} onRecorded={loadData} />
       <LedgerTable entries={entries} />
     </div>
   );

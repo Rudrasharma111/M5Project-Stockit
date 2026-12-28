@@ -10,7 +10,7 @@ interface SurfaceCardProps {
 export function SurfaceCard({ children, className = "" }: SurfaceCardProps) {
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`.trim()}
+      className={`rounded-xl border  border-slate-200 bg-white shadow-sm ${className}`.trim()}
     >
       {children}
     </div>

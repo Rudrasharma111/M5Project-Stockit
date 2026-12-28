@@ -56,7 +56,7 @@ export function HeroSection() {
                 className="absolute inset-[-1000%] animate-border-beam bg-[conic-gradient(from_90deg_at_50%_50%,#0F3D3E_0%,#2dd4bf_50%,#0F3D3E_100%)]"
               />
               {/* Inner solid teal button surface */}
-              <span className="relative inline-flex items-center justify-center rounded-[10px] bg-[#0F3D3E] px-6 py-3 text-sm font-semibold text-white transition group-hover:bg-[#0c3233]">
+              <span className="relative inline-flex items-center justify-center rounded-[10px] bg-sky-950 px-6 py-3 text-sm font-semibold text-white transition group-hover:bg-[#0c3233]">
                 Sign In to Dashboard
               </span>
             </Link>

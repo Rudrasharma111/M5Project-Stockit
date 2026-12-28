@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { AuthResponse, LoginPayload, SignupPayload, UserRole } from "@/types/auth.types";
+import {AuthResponse,LoginPayload, SignupPayload,UserRole,} from "@/types/types";
 import { googleLoginApi, loginApi, signupApi } from "./authApi";
 
 interface AuthContextType {
@@ -17,11 +17,16 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // 1. Hydrate initial auth state from localStorage on first client render
-  const [auth, setAuth] = useState<{ token: string | null; role: UserRole | null }>(() => {
+  const [auth, setAuth] = useState<{
+    token: string | null;
+    role: UserRole | null;
+  }>(() => {
     if (typeof window === "undefined") return { token: null, role: null };
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("role") as UserRole | null;
-    return token && token !== "undefined" && role ? { token, role } : { token: null, role: null };
+    return token && token !== "undefined" && role
+      ? { token, role }
+      : { token: null, role: null };
   });
 
   // 2. Persist token and role in localStorage and sync React state
@@ -58,12 +63,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // 7. Provide auth state and actions to descendant pages and components
   return (
-    <AuthContext.Provider value={{ ...auth, login, googleLogin, signup, logout }}>
+    <AuthContext.Provider
+      value={{ ...auth, login, googleLogin, signup, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
-
 // 8. Consume AuthContext and fail fast if used outside AuthProvider
 export function useAuth() {
   const ctx = useContext(AuthContext);

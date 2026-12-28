@@ -27,7 +27,6 @@ export function HomeNavbar() {
           </span>
         </a>
 
-        {/* Section anchor links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
@@ -36,7 +35,7 @@ export function HomeNavbar() {
             <a
               key={link.href}
               href={link.href}
-              className="transition-colors hover:text-[#0F3D3E]"
+              className="transition-colors hover:text-[#1dfbff]"
             >
               {link.label}
             </a>

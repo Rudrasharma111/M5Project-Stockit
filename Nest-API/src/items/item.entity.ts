@@ -11,10 +11,8 @@ export class Item {
   @Column({ type: 'varchar', length: 60 })
   category: string;
 
-  @Column({ type: 'varchar', length: 60 })
   @Column({ type: 'int', default: 0 })
   quantity: number;
-
 
   @Column({ name: 'created_by', type: 'int' })
   createdBy: number;

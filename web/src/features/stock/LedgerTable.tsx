@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import type { StockLedgerEntry } from "@/types/stock-ledger.types";
+import type { StockLedgerEntry } from "@/types/types";
 
 export function LedgerTable({ entries }: { entries: StockLedgerEntry[] }) {
   return (
@@ -31,10 +31,13 @@ export function LedgerTable({ entries }: { entries: StockLedgerEntry[] }) {
               <tr key={e.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-medium text-slate-700">{e.id}</td>
                 <td className="px-4 py-3 text-slate-900">{e.itemName}</td>
-                <td className={`px-4 py-3 text-xs font-semibold ${color}`}>{e.type}</td>
+                <td className={`px-4 py-3 text-xs font-semibold ${color}`}>
+                  {e.type}
+                </td>
                 <td className="px-4 py-3 text-slate-700">{e.performedBy}</td>
                 <td className={`px-4 py-3 text-right font-semibold ${color}`}>
-                  {out ? "-" : "+"}{e.quantity}
+                  {out ? "-" : "+"}
+                  {e.quantity}
                 </td>
               </tr>
             );

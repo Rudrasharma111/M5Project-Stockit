@@ -7,12 +7,8 @@ import { StockLedgerEntry } from './stock-ledger.entity';
 import { StockLedgerService } from './stock-ledger.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([StockLedgerEntry, Item]),
-    AuthModule,
-  ],
+  imports: [AuthModule, TypeOrmModule.forFeature([StockLedgerEntry, Item])],
   controllers: [StockLedgerController],
   providers: [StockLedgerService],
-  exports: [StockLedgerService],
 })
 export class StockLedgerModule {}

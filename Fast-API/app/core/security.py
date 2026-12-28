@@ -10,6 +10,12 @@ from app.config import ACCESS_TOKEN_MINUTES, GOOGLE_CLIENT_ID, JWT_ALGORITHM, SE
 from app.database.database import get_db
 from app.models.models import User
 
+# Role names used across routers and guards
+ADMIN = "admin"
+MANAGER = "inventory_manager"
+STAFF = "staff"
+PENDING = "pending"
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -36,19 +42,24 @@ def get_current_user(
         raise HTTPException(401, "Not authenticated")
     # Step 2: check signature and expiry, then load the user
     try:
-        claims = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM], options={"require": ["exp", "sub"]})
+        claims = jwt.decode(
+            credentials.credentials,
+            SECRET_KEY,
+            algorithms=[JWT_ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
         user = db.get(User, int(claims["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(401, "Invalid or expired token")
     # Step 3: the user must exist and be approved
     if user is None:
         raise HTTPException(401, "User no longer exists")
-    if user.role == "pending":
+    if user.role == PENDING:
         raise HTTPException(403, "Account is pending admin approval")
     return user
 
 
-# Allow only the given roles, for example require_roles("admin")
+# Allow only the given roles, for example require_roles(ADMIN)
 def require_roles(*roles: str):
     def check(user: User = Depends(get_current_user)) -> User:
         if user.role not in roles:
@@ -56,8 +67,9 @@ def require_roles(*roles: str):
         return user
     return check
 
-require_admin = require_roles("admin")
-require_admin_or_manager = require_roles("admin", "inventory_manager")
+
+require_admin = require_roles(ADMIN)
+require_admin_or_manager = require_roles(ADMIN, MANAGER)
 
 
 def verify_google_token(token: str) -> dict:

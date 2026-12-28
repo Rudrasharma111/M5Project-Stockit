@@ -1,10 +1,7 @@
 import { HomeNavbar } from "@/components/landing/HomeNavbar";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { AccessFlowSection } from "@/components/landing/AccessFlowSection";
-import {
-  ModulesAndSupport,
-  HomeFooter,
-} from "@/components/landing/ModulesAndSupport";
+import {ModulesAndSupport,HomeFooter,} from "@/components/landing/ModulesAndSupport";
 
 export default function HomePage() {
   return (

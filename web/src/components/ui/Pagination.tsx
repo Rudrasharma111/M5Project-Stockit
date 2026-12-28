@@ -1,25 +1,24 @@
-﻿"use client";
+// Previous / Next buttons.
+// UI only, no API.
+"use client";
 
 import { Button } from "@/components/ui/Button";
 
 interface PaginationProps {
   currentPage: number;
-  totalPages?: number;
+  hasNext: boolean;
   onPageChange: (page: number) => void;
 }
 
 export function Pagination({
   currentPage,
-  totalPages,
+  hasNext,
   onPageChange,
 }: PaginationProps) {
-  const hasTotal = totalPages !== undefined;
-  const isLast = hasTotal ? currentPage >= totalPages : false;
-
   return (
-    <div className="flex items-center justify-between text-sm text-slate-600">
+    <div className="flex items-center justify-between px-2 text-sm text-slate-600">
       <span>
-        {hasTotal ? `Page ${currentPage} of ${totalPages}` : `Page ${currentPage}`}
+        Page {currentPage}
       </span>
       <div className="flex gap-2">
         <Button
@@ -34,9 +33,8 @@ export function Pagination({
           variant="secondary"
           size="sm"
           onClick={() =>
-            onPageChange(hasTotal ? Math.min(totalPages, currentPage + 1) : currentPage + 1)
-          }
-          disabled={isLast}
+            onPageChange(currentPage + 1)}
+          disabled={!hasNext}
         >
           Next
         </Button>

@@ -1,6 +1,5 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from './auth/jwt-auth.guard';
-import { AuthUser } from './auth/jwt.strategy';
+import { AuthUser, JwtAuthGuard } from './auth/jwt.strategy';
 
 @Controller()
 export class AppController {

@@ -2,17 +2,12 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-
-export default function GlobalError({
-  error,
-  reset,
-}: {
+export default function GlobalError({error,reset,}: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("Stockit UI error:", error);
-  }, [error]);
+    console.error("Stockit UI error:", error);}, [error]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 text-center">

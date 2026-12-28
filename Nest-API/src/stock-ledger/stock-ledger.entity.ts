@@ -1,8 +1,4 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
+import {Column,CreateDateColumn,Entity,PrimaryGeneratedColumn,
 } from 'typeorm';
 
 export enum StockMovementType {

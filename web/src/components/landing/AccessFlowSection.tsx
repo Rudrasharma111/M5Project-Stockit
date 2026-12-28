@@ -5,13 +5,13 @@ export function AccessFlowSection() {
       id="access-flow"
       className="border-y border-[#E2E8F0]/70 bg-[#F1F4F6]/55 py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5  sm:px-8">
         {/* Section header: eyebrow label, title, and short intro */}
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#0F3D3E]">
+          <span className="text-xs font-bold uppercase  tracking-widest text-[#0F3D3E]">
             Controlled Onboarding
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-8xl">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-teal-700 sm:text-8xl">
             How to Get Started
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">

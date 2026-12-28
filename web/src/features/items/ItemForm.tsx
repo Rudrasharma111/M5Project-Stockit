@@ -5,9 +5,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
-import { createItemApi, updateItemApi } from "@/features/items/itemsApi";
+import { createItemApi, updateItemApi } from "./itemsApi";
 import { getErrorMessage } from "@/lib/format";
-import { Item } from "@/types/item.types";
+import { Item } from "@/types/types";
 
 export function ItemForm({
   editingItem,
@@ -27,7 +27,7 @@ export function ItemForm({
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+    e.preventDefault(); // stop page reload
     setError(null);
     setSaving(true);
 
@@ -35,19 +35,22 @@ export function ItemForm({
 
     try {
       if (editingItem) {
-        const changed = quantity !== editingItem.quantity;
-        await updateItemApi(editingItem.id, changed ? { ...data, quantity } : data);
+        // Send quantity only if it changed (undefined is not sent)
+        const newQuantity =
+          quantity === editingItem.quantity ? undefined : quantity;
+        await updateItemApi(editingItem.id, { ...data, quantity: newQuantity });
+        onSaved(`Updated "${data.name}".`);
       } else {
         await createItemApi({ ...data, quantity });
+        onSaved(`Added "${data.name}".`);
       }
-      onSaved(`Saved "${data.name}".`);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to save item"));
     } finally {
       setSaving(false);
     }
   }
-
+  //
   return (
     <SurfaceCard className="p-5">
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,7 +86,7 @@ export function ItemForm({
               id="item-qty"
               type="number"
               min={editingItem ? 0 : 1}
-              max={10000}
+              max={editingItem ? undefined : 10000}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
               disabled={Boolean(editingItem) && !canEditQuantity}

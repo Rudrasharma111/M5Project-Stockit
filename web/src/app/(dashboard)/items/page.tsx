@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ItemsTable } from "@/features/items/ItemsTable";
+import { ItemsManager } from "@/features/items/ItemsManager";
 
 
 export default function ItemsPage() {
@@ -11,7 +11,7 @@ export default function ItemsPage() {
         </div>
       }
     >
-      <ItemsTable />
+      <ItemsManager />
     </Suspense>
   );
 }

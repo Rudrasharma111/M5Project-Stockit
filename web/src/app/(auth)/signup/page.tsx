@@ -1,4 +1,4 @@
-﻿"use client"; // Needed for React state, router navigation, and window.gtag in Next.js App Router
+﻿"use client"; 
 
 import Link from "next/link";
 import { useState, type SyntheticEvent } from "react";

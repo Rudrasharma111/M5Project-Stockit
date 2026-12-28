@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {BoxIcon,ChevronRightIcon,LedgerIcon,MapPinIcon,UsersIcon,} from "@/components/ui/Icons";
 import { useAuth } from "@/features/auth/AuthContext";
-import { UserRole } from "@/types/auth.types";
+import { UserRole } from "@/types/types";
 
 // Sidebar navigation config; icon components are stored directly to avoid a switch helper
 const NAV_ITEMS: {
@@ -65,8 +65,17 @@ export function Sidebar() {
     >
       {/* Top brand header and floating collapse/expand button */}
       <div className="relative flex h-16 items-center border-b border-slate-100 px-3.5">
-        <Link href="/items" className="flex items-center gap-2.5 overflow-hidden">
-          <Image src="/favicon.ico" alt="Stockit" width={28} height={28} unoptimized />
+        <Link
+          href="/items"
+          className="flex items-center gap-2.5 overflow-hidden"
+        >
+          <Image
+            src="/favicon.ico"
+            alt="Stockit"
+            width={28}
+            height={28}
+            unoptimized
+          />
           {expanded && (
             <div className="min-w-0">
               <span className="block truncate text-base font-extrabold text-[#0f3d3e]">
@@ -96,7 +105,8 @@ export function Sidebar() {
       {/* Role-filtered navigation links with active-route highlighting */}
       <nav className="flex-1 space-y-1.5 px-2.5 py-4">
         {visibleItems.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href || pathname?.startsWith(`${href}/`);
+          const isActive =
+            pathname === href || pathname?.startsWith(`${href}/`);
           return (
             <Link
               key={href}

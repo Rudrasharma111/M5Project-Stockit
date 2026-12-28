@@ -1,12 +1,10 @@
-﻿"use client"; // Needed for React state, router navigation, and window.gtag in Next.js App Router
-
+﻿"use client";
 import Link from "next/link";
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/features/auth/AuthContext";
 
-// Login page supporting email/password and Google Sign-In
 export default function LoginPage() {
   const router = useRouter();
   const { login, googleLogin } = useAuth();
@@ -17,8 +15,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+
   // Shared helper to handle auth loading, errors, analytics, and redirect
-  async function runAuth(action: () => Promise<void>, method: "password" | "google") {
+  async function runAuth(action: () => Promise<void>) {
     setError("");
     setLoading(true);
     try {
@@ -34,12 +33,12 @@ export default function LoginPage() {
   // Handle email/password form submit without page reload
   function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    void runAuth(() => login({ email: email.trim(), password }), "password");
+    void runAuth(() => login({ email: email.trim(), password }));
   }
 
   // Handle Google ID token callback from GoogleSignInButton
   function handleGoogle(idToken: string) {
-    void runAuth(() => googleLogin(idToken), "google");
+    void runAuth(() => googleLogin(idToken));
   }
 
   return (
